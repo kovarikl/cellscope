@@ -1,0 +1,67 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/cellscope-core",
+    "crates/cellscope-sdr",
+    "crates/cellscope-gsm",
+    "crates/cellscope-cli",
+]
+# Planned crates (cellscope-dsp, cellscope-scanner, cellscope-rtlsdr) are added
+# in the milestone that gives them real content: docs/architecture/overview.md.
+# Hardware backends will be members but NOT default-members, so `cargo build`
+# and `cargo test` at the root never need hardware drivers (ADR 0002).
+default-members = [
+    "crates/cellscope-core",
+    "crates/cellscope-sdr",
+    "crates/cellscope-gsm",
+    "crates/cellscope-cli",
+]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+# Only the pinned toolchain is tested. Do not lower this without CI coverage.
+rust-version = "1.100"
+publish = false
+# license: deliberately unset until the owner selects one (docs/adr/0008-license-selection.md).
+
+[workspace.dependencies]
+cellscope-core = { path = "crates/cellscope-core" }
+cellscope-gsm = { path = "crates/cellscope-gsm" }
+
+# Third-party. Every addition needs an entry in docs/development/dependencies.md.
+clap = { version = "4.6", default-features = false, features = ["std", "help", "usage", "error-context", "derive"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt", "std", "ansi"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unreachable_pub = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+# CI runs clippy with -D warnings, so every "warn" here fails CI.
+# Numeric casts are a classic DSP bug source: make every lossy cast explicit.
+cast_possible_truncation = "warn"
+cast_sign_loss = "warn"
+cast_possible_wrap = "warn"
+cast_precision_loss = "warn"
+cast_lossless = "warn"
+float_cmp = "warn"
+# Library code reports errors; it does not panic on fallible paths.
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+undocumented_unsafe_blocks = "warn"
+
+[profile.release]
+debug = "line-tables-only"
+
+[profile.bench]
+debug = "line-tables-only"

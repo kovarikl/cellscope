@@ -1,0 +1,21 @@
+[package]
+name = "cellscope-cli"
+description = "Command-line frontend for Cellscope. Presentation only: no signal processing or scan logic lives here."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "cellscope"
+path = "src/main.rs"
+
+[dependencies]
+cellscope-core.workspace = true
+cellscope-gsm.workspace = true
+clap.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

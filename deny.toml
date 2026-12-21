@@ -1,0 +1,48 @@
+# cargo-deny configuration: `cargo deny check`.
+# Policy and rationale: docs/development/dependencies.md.
+
+[graph]
+all-features = true
+
+[advisories]
+# RustSec advisory database. Unmaintained crates fail the check too.
+unmaintained = "all"
+yanked = "deny"
+
+[licenses]
+# PROVISIONAL allow-list. The project license is not chosen yet
+# (docs/adr/0008-license-selection.md); revisit this list when it is.
+# Copyleft licenses (GPL/LGPL/AGPL) are not allowed for dependencies until then.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.93
+
+[licenses.private]
+# Workspace crates are `publish = false` and carry no license until one is chosen.
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+# Architectural dependency rules (docs/architecture/dependency-graph.md).
+# `wrappers` lists the ONLY crates allowed to depend directly on the entry.
+deny = [
+    # Hardware abstraction: never used by DSP or GSM protocol code.
+    { crate = "cellscope-sdr", wrappers = ["cellscope-scanner", "cellscope-cli", "cellscope-rtlsdr"] },
+    # GSM implementation: consumed by the scanner and, for band/ARFCN
+    # vocabulary only, by frontends.
+    { crate = "cellscope-gsm", wrappers = ["cellscope-scanner", "cellscope-cli"] },
+    # Frontend-only crates must never leak into library crates.
+    { crate = "clap", wrappers = ["cellscope-cli"] },
+    { crate = "tracing-subscriber", wrappers = ["cellscope-cli"] },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

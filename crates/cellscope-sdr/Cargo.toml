@@ -1,0 +1,13 @@
+[package]
+name = "cellscope-sdr"
+description = "Hardware-independent IQ source abstraction and device capability model for Cellscope."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+cellscope-core.workspace = true
+
+[lints]
+workspace = true

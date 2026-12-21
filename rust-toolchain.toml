@@ -1,0 +1,6 @@
+# Pinned for reproducible fmt/clippy/test results. Bump deliberately (see
+# docs/development/setup.md) and update `rust-version` in Cargo.toml with it.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

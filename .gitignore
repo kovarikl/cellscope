@@ -1,0 +1,20 @@
+/target/
+
+# Official specifications: downloaded locally, never committed (copyright).
+/docs/standards/local/
+
+# IQ recordings are large binaries: keep only metadata in Git.
+/fixtures/recordings/**/*.sigmf-data
+/fixtures/recordings/**/*.cu8
+/fixtures/recordings/**/*.cf32
+/fixtures/recordings/**/*.raw
+/fixtures/local/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Claude Code per-user settings
+.claude/settings.local.json

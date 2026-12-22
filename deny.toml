@@ -16,6 +16,8 @@ allow = [
     "MIT",
     "Apache-2.0",
     "Unicode-3.0",
+    # Weak copyleft, file level: used unmodified by rtl-sdr-rs (ADR 0009).
+    "MPL-2.0",
 ]
 confidence-threshold = 0.93
 
@@ -32,6 +34,10 @@ deny = [
     # GSM implementation: consumed by the scanner and, for band/ARFCN
     # vocabulary only, by frontends.
     { crate = "cellscope-gsm", wrappers = ["cellscope-scanner", "cellscope-cli"] },
+    # Hardware backends: constructed by frontends only. The driver itself is
+    # visible to its backend only.
+    { crate = "cellscope-rtlsdr", wrappers = ["cellscope-cli"] },
+    { crate = "rtl-sdr-rs", wrappers = ["cellscope-rtlsdr"] },
     # Frontend-only crates must never leak into library crates.
     { crate = "clap", wrappers = ["cellscope-cli"] },
     { crate = "tracing-subscriber", wrappers = ["cellscope-cli"] },

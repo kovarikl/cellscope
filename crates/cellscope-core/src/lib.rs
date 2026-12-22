@@ -9,7 +9,7 @@
 //! - [`frequency`]: [`Frequency`] (integer hertz) and [`FrequencyRange`].
 //!
 //! Planned (see `docs/architecture/overview.md`): signal measurement units
-//! (M2), sample-clock timestamps (M1), and the cell observation record (M5).
+//! (M2) and the cell observation record (M5).
 //! A type belongs here only if at least two crates need it; anything specific
 //! to GSM lives in `cellscope-gsm`, anything specific to IQ sources lives in
 //! `cellscope-sdr`.

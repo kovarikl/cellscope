@@ -64,5 +64,16 @@ jobs:
         with:
           command: check
 
-  # Hardware-enabled compilation (cellscope-rtlsdr) is added in M1 together
-  # with the backend crate. It will compile the backend, never run it.
+  hardware-compile:
+    # Compiles the RTL-SDR hardware tests. They are never run here: no runner
+    # has a receiver.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy -p cellscope-rtlsdr --all-targets --features hardware-tests --locked -- -D warnings

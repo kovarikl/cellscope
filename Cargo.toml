@@ -5,11 +5,12 @@ members = [
     "crates/cellscope-sdr",
     "crates/cellscope-gsm",
     "crates/cellscope-cli",
+    "crates/cellscope-rtlsdr",
 ]
-# Planned crates (cellscope-dsp, cellscope-scanner, cellscope-rtlsdr) are added
-# in the milestone that gives them real content: docs/architecture/overview.md.
-# Hardware backends will be members but NOT default-members, so `cargo build`
-# and `cargo test` at the root never need hardware drivers (ADR 0002).
+# Planned crates (cellscope-dsp, cellscope-scanner) are added in the milestone
+# that gives them real content: docs/architecture/overview.md.
+# Hardware backends are members but NOT default-members, so `cargo build` and
+# `cargo test` at the root never build hardware drivers (ADR 0002).
 default-members = [
     "crates/cellscope-core",
     "crates/cellscope-sdr",
@@ -29,9 +30,16 @@ authors = ["Lukáš Kovařík"]
 [workspace.dependencies]
 cellscope-core = { path = "crates/cellscope-core" }
 cellscope-gsm = { path = "crates/cellscope-gsm" }
+cellscope-sdr = { path = "crates/cellscope-sdr" }
 
 # Third-party. Every addition needs an entry in docs/development/dependencies.md.
 clap = { version = "4.6", default-features = false, features = ["std", "help", "usage", "error-context", "derive"] }
+num-complex = { version = "0.4.6", default-features = false, features = ["std"] }
+# Hardware driver: cellscope-rtlsdr only (ADR 0009).
+rtl-sdr-rs = { version = "0.4.5", default-features = false }
+serde = { version = "1.0.230", default-features = false, features = ["std", "derive"] }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
+sha2 = { version = "0.11.3", default-features = false }
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt", "std", "ansi"] }
 

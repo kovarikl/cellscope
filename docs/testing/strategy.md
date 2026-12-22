@@ -16,7 +16,7 @@ no SDR attached.
 | CLI end-to-end | `crates/cellscope-cli/tests/` | yes | Binary behaviour, exit codes, output format. Exists since M0. |
 | Robustness | dedicated test modules (M8, some earlier) | yes (bounded duration) | Impairments and failure modes, see below. |
 | Hardware | backend crate, opt-in | **no** | Real device behaviour; see [../development/hardware.md](../development/hardware.md). |
-| Benchmarks | `benches/` with criterion or divan (M2+) | compile-only | Throughput/latency trends; numbers recorded only from real runs. |
+| Benchmarks | `benches/` with divan | compile-only | Throughput/latency trends; numbers recorded only from real runs. |
 
 ## Rules
 
@@ -68,8 +68,7 @@ Metrics: IQ conversion and PSD throughput (MS/s per core), end-to-end
 real-time factor on recordings, decode latency per BCCH block, scanner
 command latency (cancel → finished), RSS over long runs.
 
-Tooling (to choose in M2): `criterion` 0.8 or `divan` 0.1 for
-micro-benchmarks; recorded-file replay with timing for end-to-end numbers.
+Tooling: `divan` for micro-benchmarks (`cargo bench -p cellscope-dsp`); recorded-file replay with timing for end-to-end numbers.
 **No performance figure is written in any document until measured;** record
 machine, toolchain, command and commit with each result in
-`docs/testing/benchmarks.md` (created with the first measurement).
+[benchmarks.md](benchmarks.md).

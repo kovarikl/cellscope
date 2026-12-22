@@ -7,10 +7,11 @@ GSM carriers, synchronise to them, decode the publicly broadcast System
 Information, and report ARFCN, BSIC, MCC/MNC/LAC/Cell ID, neighbour cells and
 relative signal levels.
 
-> **Status: M1 (IQ input).** There is no scanning yet. What works today: IQ
-> samples from an RTL-SDR Blog V4, SigMF recordings and a synthetic generator
-> through one interface; recording to SigMF; GSM band/ARFCN tables from 3GPP
-> TS 45.005 and a CLI to query them. See [docs/development/project-state.md](docs/development/project-state.md)
+> **Status: M2 (RF observation).** Cellscope finds channels that probably hold a
+> GSM carrier, but does not decode anything yet. What works today: IQ samples
+> from an RTL-SDR Blog V4, SigMF recordings and a synthetic generator through
+> one interface; recording to SigMF; surveying a band and ranking carrier
+> candidates; GSM band/ARFCN tables from 3GPP TS 45.005 and a CLI to query them. See [docs/development/project-state.md](docs/development/project-state.md)
 > and the [roadmap](docs/development/roadmap.md).
 
 Cellscope only receives. It does not transmit, impersonate base stations,
@@ -32,13 +33,20 @@ mkdir -p fixtures/local
 cargo run --release -p cellscope-rtlsdr --example record -- fixtures/local/test 947000000 2400000 5
 ```
 
+Survey the E-GSM 900 band live at 40 dB gain, or in recordings:
+
+```sh
+cargo run --release -p cellscope-cli --features rtlsdr --example survey -- egsm900 --live 40
+cargo run --release -p cellscope-cli --example survey -- egsm900 fixtures/local/test
+```
+
 ## Layout
 
 The work is split into library crates: `cellscope-core` (shared types),
 `cellscope-sdr` (IQ sources), `cellscope-rtlsdr` (RTL-SDR backend),
-`cellscope-gsm` (GSM implementation), and later `cellscope-dsp` and
-`cellscope-scanner`. The
-`cellscope-cli` binary sits on top. See
+`cellscope-dsp` (signal processing), `cellscope-gsm` (GSM implementation) and
+`cellscope-scanner` (surveys, later complete scans). The `cellscope-cli` binary
+sits on top. See
 [docs/architecture/overview.md](docs/architecture/overview.md).
 
 ## Development

@@ -92,22 +92,54 @@ gain 40.2 dB, analysed outside Cellscope with SigMF Python 1.16.1 and numpy.
 GSM carriers were identified by their frequency correction bursts: tones
 67.708 kHz (a quarter of the symbol rate) above the carrier, because all bits
 are zero (TS 45.002 V19.0.0 §5.2.4), sent 10 or 11 TDMA frames (46.15 or
-50.77 ms) apart (clause 7: frames 0, 10, 20, 30, 40 of 51). All intervals fitted for these three:
+50.77 ms) apart (clause 7: frames 0, 10, 20, 30, 40 of 51).
 
 | Carrier | ARFCN | Tones in 2 s | Measured minus nominal |
 |---|---|---|---|
 | 940.2 MHz | 26 | 42 | -195 Hz (-0.2 ppm) |
 | 948.6 MHz | 68 | 42 | -928 Hz (-1.0 ppm) |
-| 951.0 MHz | 80 | 43 | -439 Hz (-0.5 ppm) |
+
+**Correction (M2).** M1 also listed 951.0 MHz (ARFCN 80). That was an alias of
+948.6 MHz, exactly one sample rate (2.4 MHz) away: the bursts are at 951.0 MHz
+in captures centred at 950.0 and 950.1 MHz, but not in one centred at
+952.0 MHz, nor at 950.1 MHz with 2.56 MS/s, where they move to the place that
+the new rate folds 948.6 MHz to. The range from 950.5 to 959.5 MHz is occupied
+by one wideband signal whose shape fits a 10 MHz LTE carrier.
 
 Tolerance: ±3.4 kHz at 950 MHz, from the 2 ppm initial offset stated by the
 manufacturer (1.9 kHz) plus about 1.5 kHz for the driver's synthesiser
 arithmetic (whole kilohertz and a 0.9 kHz step, both before the division by
-two). The spread between carriers shows the latter. With a correction of -10,
-0 and +10 ppm the 948.6 MHz carrier appeared at -9644, -879 and +9668 Hz.
+two). With a correction of -10, 0 and +10 ppm the 948.6 MHz carrier appeared at -9644, -879 and +9668 Hz.
 
 Which operators' cells these are was not determined, nor compared with another
 receiver.
+
+**Passband and aliases at 2.4 MS/s** (M2, gain 40.2 dB). The 948.6 MHz carrier
+received at different distances from the centre, 1 s each, power in 120 kHz by
+numpy. The level at one distance varied by up to 2 dB between captures.
+
+| Distance from centre | Level relative to 0.1 MHz |
+|---|---|
+| up to 0.8 MHz | -2 to +1 dB, no trend |
+| 0.9 MHz | about -1 dB |
+| 1.0 MHz | -3 to -4 dB |
+| 1.1 MHz | -5 dB |
+| 1.2 MHz | -9 to -10 dB |
+| 1.3 MHz (alias at 1.1) | -16 dB |
+| 1.4 to 1.7 MHz (alias at 1.0 to 0.7) | below -29 dB, limited by noise |
+
+The alias figures are from carriers above the centre; below it, the LTE signal
+covered the alias. The receiver noise between 0.9 and 1.0 MHz is 0.9 to 1.2 dB
+below that near the centre. **Usable: ±1.0 MHz**, ten channels per hop.
+
+**Settling** (M2). In 28 captures, the power in the first milliseconds after a
+start scatters like the rest of the stream: there is no transient to discard
+(beyond the first transfer, which the backend drops).
+
+**DC offset** (M2): about -60 dBFS, in one bin of 1.2 kHz and its neighbours.
+
+**Survey time** (M2). E-GSM 900, 18 hops of 100 ms: 6.64, 6.77 and 6.78 s in
+three runs without breaks, i.e. 0.27 s per hop besides reception.
 
 ### Chosen sample rate
 

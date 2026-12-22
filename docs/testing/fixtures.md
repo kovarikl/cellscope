@@ -90,6 +90,17 @@ dataset names, mandatory extensions).
   sharing a recording, check local law on publishing radio recordings and
   limit content to the BCCH carrier bandwidth where possible.
 
+### Local recordings of the owner
+
+In `fixtures/local/`, `cu8`, 2.4 MS/s, gain 40.2 dB, RTL-SDR Blog V4:
+
+- `m1-survey-936` to `-958`: 2 s every 2 MHz.
+- `m2-egsm-926100` to `-960100`: 1 s every 2 MHz (name: centre in kHz), exactly
+  the hops of an E-GSM 900 survey. Used by the opt-in test
+  `cellscope-scanner/tests/recordings.rs`.
+- `m2-rate256-926100` to `-960100`: the same at 2.56 MS/s, some minutes later,
+  to tell aliases from carriers.
+
 ## Golden vectors
 
 Text, JSON or SigMF files in `fixtures/golden/` (or inline literals for small

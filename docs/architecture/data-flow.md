@@ -1,7 +1,7 @@
 # Data flow
 
-Status: **design**, except acquisition and conversion, which M1 implements. Numbers marked UNVERIFIED must be measured before relying on
-them.
+Status: implemented up to candidate detection (M1, M2); the rest is **design**.
+Numbers marked UNVERIFIED must be measured before relying on them.
 
 ## End-to-end pipeline
 
@@ -46,9 +46,11 @@ An RTL-SDR covers a few MHz at a time; the E-GSM 900 downlink is 35 MHz wide
    collect enough samples for an averaged PSD, then record power per ARFCN
    inside the usable (filter-flat) part of the captured bandwidth.
 2. **Rank:** pick candidate ARFCNs by relative power above the local noise
-   floor. The BCCH carrier is expected to transmit on every timeslot, with
-   dummy bursts filling idle slots (TS 45.002 §5.2.6; exact requirement to
-   confirm in M2). This helps tell BCCH carriers from other carriers.
+   floor (`cellscope_scanner::detect`). Leakage from adjacent channels and
+   aliases of strong carriers are discounted. Each candidate has a shape:
+   carrier, tone or broadband. The BCCH carrier transmits in every timeslot,
+   with dummy bursts filling idle ones (TS 45.002 §6.5.1, TS 45.008 §7.1).
+   This could tell BCCH carriers from others; it is not used yet.
 3. **Dwell:** for each candidate, tune so the carrier is inside the passband
    (offset from DC to avoid the DC spike), and capture long enough to see
    FCCH, SCH and a complete set of System Information messages. The time
@@ -58,6 +60,15 @@ An RTL-SDR covers a few MHz at a time; the E-GSM 900 downlink is 35 MHz wide
 Single-pass mode runs survey + dwell once. Continuous mode repeats and
 updates observations; the scheduler may revisit known cells less often than
 it surveys.
+
+### Measured survey figures (M2, RTL-SDR Blog V4, macOS)
+
+| Quantity | Value |
+|---|---|
+| Usable part of 2.4 MS/s | ±1.0 MHz, ten channels per hop |
+| E-GSM 900 | 18 hops, 6.7 s at 100 ms per hop |
+| Overhead per hop | 0.27 s (stream restart) |
+| Computing | far faster than real time, see [benchmarks](../testing/benchmarks.md) |
 
 ### Sample rates (open)
 

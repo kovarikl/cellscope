@@ -1,5 +1,10 @@
 # Handoff: starting M2 (RF observation)
 
+**Used on 2026-12-22.** Kept as a template; the current state is in
+[project-state.md](project-state.md). One statement below is wrong: 951.0 MHz
+(ARFCN 80) is an alias of 948.6 MHz, not a carrier (see
+[hardware.md](hardware.md)).
+
 Use this once the M1 pull request is merged and the owner has approved
 starting M2. Paste the prompt below into a fresh session in the repository
 root.

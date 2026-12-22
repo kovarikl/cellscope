@@ -18,12 +18,14 @@ Status values: `planned` · `implemented` (code + tests pass) · `validated`
 | GSM-FREQ-005 | ARFCNs 512–810 are band-dependent (DCS vs PCS, `BAND_INDICATOR`). | TS 45.005 V19.0.0 §2 | `Arfcn` carries no band; every lookup takes a `Band` | `band::tests::golden_uplink_downlink_pairs` (512 in both bands) | implemented |
 | GSM-FREQ-006 | Dynamically mapped ARFCNs (Table 2-1). | TS 45.005 V19.0.0 §2 Table 2-1, TS 44.018 SI 14/15 | — | — | out of scope (not planned) |
 | GSM-PHY-001 | GMSK symbol rate 1/T = 1 625/6 ksymb/s. | TS 45.004 V19.0.0 §2.1 | — | — | planned (M3) |
-| GSM-PHY-002 | GMSK Gaussian filter, BT = 0.3. | TS 45.004 V19.0.0 §2.4 | — | — | planned (M3); value UNVERIFIED in extracted text, confirm on PDF page |
+| GSM-PHY-002 | GMSK Gaussian filter, BT = 0.3. | TS 45.004 V19.0.0 §2.4 | — | — | planned (M3); value confirmed on PDF page 8 |
 | GSM-PHY-003 | Timeslot of 156.25 symbol periods. | TS 45.002 V19.0.0 §5.2 | — | — | planned (M3) |
 | GSM-PHY-004 | Frequency correction burst structure. | TS 45.002 V19.0.0 §5.2.4 | — | — | planned (M3) |
 | GSM-PHY-005 | Synchronization burst structure and extended training sequence. | TS 45.002 V19.0.0 §5.2.5 | — | — | planned (M3) |
 | GSM-PHY-006 | FCCH/SCH/BCCH positions in the 51-multiframe on TS0. | TS 45.002 V19.0.0 §6.3, clause 7 tables | — | — | planned (M3) |
 | GSM-PHY-007 | TDMA frame number range 0..FN_MAX, FN_MAX = 26×51×2048 − 1 = 2 715 647. | TS 45.002 V19.0.0 §4.3.3 | — | — | planned (M3) |
+| GSM-PHY-008 | Spectrum of a GMSK carrier: power in 120 kHz, adjacent channel leakage, density at the channel boundary. Derived, not stated in the specification. | TS 45.004 V19.0.0 §2.1, §2.4–2.6 | `cellscope_gsm::modulation` | `cellscope-scanner` `tests/survey.rs::gmsk_carriers_are_found_with_their_power` (GSM-GMSK-1) | validated (numpy) |
+| GSM-PHY-009 | The BCCH carrier (C0) transmits in every timeslot of every frame, with dummy bursts where nothing else is sent. | TS 45.002 V19.0.0 §6.5.1 i) (PDF page 69); TS 45.008 V19.0.0 §7.1 (page 48) | — | — | confirmed in the text, not used yet. The level may vary: other modulations up to 6 dB lower, and up to 6 dB outside BCCH/CCCH timeslots in power reduction operation (TS 45.008 §7.1) |
 | GSM-COD-001 | SCH coding: 25 information bits, 10 parity bits (generator D¹⁰+D⁸+D⁶+D⁵+D⁴+D²+1), 4 tail bits, rate ½ convolutional code → 78 bits. | TS 45.003 V19.0.0 §4.7 | — | — | planned (M3) |
 | GSM-COD-002 | BCCH coding: 184 information bits, Fire code g(D) = (D²³+1)(D¹⁷+D³+1) adding 40 parity bits, 4 tail bits → 228 bits, rate ½ code → 456 bits. | TS 45.003 V19.0.0 §4.1, §4.4 | — | — | planned (M4) |
 | GSM-COD-003 | Interleaving of 456 coded bits over 4 normal bursts. | TS 45.003 V19.0.0 §4.1.4 | — | — | planned (M4) |
@@ -36,4 +38,4 @@ Status values: `planned` · `implemented` (code + tests pass) · `validated`
 | GSM-RR-006 | Frequency list decoding (bit map 0, range 1024/512/256/128, variable bit map). | TS 44.018 V19.0.0 §10.5.2.1b, §10.5.2.13 | — | — | planned (M5) |
 | GSM-CN-001 | Location Area Identification encoding (MCC, MNC incl. 3-digit, LAC). | TS 24.008 V19.5.0 §10.5.1.3 | — | — | planned (M5) |
 | GSM-CN-002 | Cell identity encoding. | TS 24.008 V19.5.0 §10.5.1.1 | — | — | planned (M5) |
-| GSM-MEAS-001 | Relative signal level reporting; RXLEV mapping only with calibration. | TS 45.008 V19.0.0 §8.1 | — | — | planned (M2/M6) |
+| GSM-MEAS-001 | Relative signal level reporting; RXLEV mapping only with calibration. | TS 45.008 V19.0.0 §8.1 | relative levels: `cellscope_scanner::survey`, `detect` (dBFS, dB above floor); no RXLEV | `tests/survey.rs` | relative levels implemented; RXLEV not planned without calibration |

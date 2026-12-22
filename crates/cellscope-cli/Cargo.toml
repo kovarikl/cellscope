@@ -18,6 +18,18 @@ cellscope-gsm.workspace = true
 clap.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+# Only the `survey` example uses it so far, so cargo warns that it is unused.
+cellscope-rtlsdr = { workspace = true, optional = true }
+
+[dev-dependencies]
+cellscope-scanner.workspace = true
+cellscope-sdr.workspace = true
+
+[features]
+# Live reception in the `survey` example. Off by default, so that default
+# builds contain no hardware driver (ADR 0002). `cellscope scan` (M7) will use
+# it too.
+rtlsdr = ["dep:cellscope-rtlsdr"]
 
 [lints]
 workspace = true

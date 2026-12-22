@@ -65,8 +65,11 @@ hardware.
 - A callback-based driver (`rtl-sdr-rs`, librtlsdr) has to be adapted onto a
   pull interface inside the backend.
 - A retune costs a full stream restart: median about 0.22 s on the V4 (see
-  `docs/development/hardware.md`). If M2 finds this too slow for band
-  surveys, a retune call on the running stream is the obvious extension.
+  `docs/development/hardware.md`). A retune call on the running
+  stream is the obvious extension. M2 decided against it: an E-GSM 900 survey
+  takes 6.7 s, 4.9 s of it retuning. That is small next to the dwell on each
+  candidate, which needs seconds to receive the System Information (M5).
+  Reconsider if continuous mode (M6) spends most of its time surveying.
 - Device enumeration is a function of the backend crate, not part of this
   model, until a second backend shows what is common.
 

@@ -1,8 +1,8 @@
 //! Integrity check of the committed CI sample `fixtures/synthetic/ci-tone`.
 //!
 //! This only proves the fixture reaches CI unmodified (e.g. no line-ending
-//! conversion) and matches its description. Reading it through a `SigMF` source
-//! arrives with M1.
+//! conversion) and matches its description. `tests/sigmf.rs` reads it through
+//! `SigMfSource`.
 
 use cellscope_sdr::SampleFormat;
 

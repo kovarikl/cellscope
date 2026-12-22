@@ -34,7 +34,8 @@ and ask the owner.
 | Path | Content |
 |---|---|
 | `crates/cellscope-core` | Shared value types (frequencies; later measurements, timestamps, observations). No deps. |
-| `crates/cellscope-sdr` | Hardware-independent IQ source model: capabilities, sample formats; `IqSource` from M1. |
+| `crates/cellscope-sdr` | Hardware-independent IQ sources: `IqSource`, capabilities, SigMF and synthetic sources, conformance suite. |
+| `crates/cellscope-rtlsdr` | RTL-SDR backend (not a default member). |
 | `crates/cellscope-gsm` | Native GSM implementation. Has its own [`AGENTS.md`](crates/cellscope-gsm/AGENTS.md). |
 | `crates/cellscope-cli` | Thin `cellscope` binary. Presentation only. |
 | `docs/architecture/` | Overview, dependency graph, data flow, concurrency, frontend integration. |
@@ -45,7 +46,7 @@ and ask the owner.
 | `fixtures/` | Synthetic generators' outputs, recording metadata, golden vectors. |
 | `scripts/` | `check.sh` (full local validation), `fetch-standards.sh`. |
 
-Planned crates (`cellscope-dsp`, `cellscope-scanner`, `cellscope-rtlsdr`) are
+Planned crates (`cellscope-dsp`, `cellscope-scanner`) are
 created in the milestone that gives them content — see
 [`docs/architecture/overview.md`](docs/architecture/overview.md).
 
@@ -106,6 +107,7 @@ Add versions via `[workspace.dependencies]`. `cargo deny check` must pass.
 scripts/check.sh     # runs all of the following
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo clippy -p cellscope-rtlsdr --all-targets --features hardware-tests --locked -- -D warnings
 cargo test --workspace --all-targets --locked
 cargo test --workspace --doc --locked
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked

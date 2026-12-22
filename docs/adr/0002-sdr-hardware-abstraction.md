@@ -1,8 +1,7 @@
 # 0002 — SDR hardware abstraction
 
-- Status: Accepted (principles). The trait shape below is Proposed and is
-  finalised in M1.
-- Date: 2026-12-21
+- Status: Accepted. Interface finalised in M1.
+- Date: 2026-12-21, finalised 2026-12-22
 
 ## Context
 
@@ -19,8 +18,9 @@ hardware.
    supported sample rates (discrete set or ranges), gain model (discrete
    steps / continuous / AGC only), native sample format, frequency correction
    support. The scanner plans from these and reports untunable bands instead
-   of assuming. `TuningCapabilities` and `SampleFormat` exist today (M0).
-3. **Pull-based, caller-owned buffers** (proposed):
+   of assuming. `SourceCapabilities::check` validates a request the same way
+   for every source.
+3. **Pull-based, caller-owned buffers:**
 
    ```rust,ignore
    pub trait IqSource: Send {
@@ -28,8 +28,8 @@ hardware.
        fn configure(&mut self, cfg: &StreamConfig) -> Result<AppliedConfig, SourceError>;
        fn start(&mut self) -> Result<(), SourceError>;
        /// Fills `buf`; returns sample count and stream metadata (first-sample
-       /// index, discontinuity flag). Must return within `timeout`.
-       fn read(&mut self, buf: &mut [Complex<f32>], timeout: Duration)
+       /// index, discontinuity). Must return within `timeout`.
+       fn read(&mut self, buf: &mut [Sample], timeout: Duration)
            -> Result<ReadInfo, SourceError>;
        fn stop(&mut self) -> Result<(), SourceError>;
    }
@@ -37,18 +37,38 @@ hardware.
 
    `configure` returns what the device actually applied (e.g. a rounded
    sample rate or gain), because real devices do not apply requests exactly.
-4. **Errors** distinguish: invalid configuration (vs capabilities), transient
-   (timeout, overrun → retry/warn), device lost (fatal for the scan),
-   end of stream (files).
-5. **Cleanup** by `Drop`; `stop` is idempotent. Cancellation is the caller's
-   loop observing a token between bounded-time `read`s.
+4. **Errors** (`SourceError`) distinguish: invalid configuration (vs
+   capabilities), wrong call order, timeout (transient), end of stream
+   (files), source unavailable (absent, busy, no permission), device lost
+   (fatal), file I/O, other driver errors.
+5. **Lost samples are data, not errors.** A read never spans a break. The
+   first read after one carries a `Discontinuity` with the number of lost
+   samples, or `None` if the source cannot tell. Known losses advance the
+   sample index, so it stays a clock.
+6. **Cleanup** by `Drop`; `stop` is idempotent. Cancellation is the caller's
+   loop observing a token between bounded-time `read`s. The bound is the
+   timeout plus `READ_OVERHEAD` (100 ms, a scheduling allowance).
+7. **Retuning** is stop → configure → start, and every start is a new stream
+   with sample index 0. There is no call that retunes a running stream.
+8. **Samples are always `Complex<f32>`.** `cu8` maps to
+   `(b - 127.5) / 127.5`: symmetric, full scale ±1.0, and exactly
+   invertible, so recording in the native format needs no second raw-byte
+   read path. The alternative offset 128 (SigMF Python) differs by a constant
+   of 1/255 of full scale, about -48 dBFS at DC.
+9. **The contract is executable:** `cellscope_sdr::testing::conformance`
+   checks it, and every source runs the suite, the RTL-SDR included.
 
 ## Consequences
 
 - File and synthetic sources share the same path as live hardware, so most
   scanner tests run with no device.
-- A callback-based driver (librtlsdr's async API) has to be adapted onto a
+- A callback-based driver (`rtl-sdr-rs`, librtlsdr) has to be adapted onto a
   pull interface inside the backend.
+- A retune costs a full stream restart: median about 0.22 s on the V4 (see
+  `docs/development/hardware.md`). If M2 finds this too slow for band
+  surveys, a retune call on the running stream is the obvious extension.
+- Device enumeration is a function of the backend crate, not part of this
+  model, until a second backend shows what is common.
 
 ## Alternatives considered
 

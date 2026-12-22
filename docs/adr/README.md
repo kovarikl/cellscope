@@ -10,14 +10,14 @@ when implemented), **Accepted**, **Open** (needs an owner decision),
 | ADR | Title | Status |
 |---|---|---|
 | [0001](0001-cargo-workspace-organization.md) | Cargo workspace organization | Accepted |
-| [0002](0002-sdr-hardware-abstraction.md) | SDR hardware abstraction | Accepted (principles); trait shape Proposed for M1 |
+| [0002](0002-sdr-hardware-abstraction.md) | SDR hardware abstraction | Accepted |
 | [0003](0003-standards-baseline.md) | Standards baseline: 3GPP Release 19 | Accepted |
 | [0004](0004-native-rust-implementation-boundaries.md) | Native Rust implementation boundaries | Accepted |
 | [0005](0005-frontend-independent-interface.md) | Frontend-independent application interface | Proposed (M6) |
-| [0006](0006-testing-and-fixture-strategy.md) | Testing and fixture strategy | Accepted; SigMF adoption Proposed (M1) |
-| [0007](0007-concurrency-and-data-flow.md) | Concurrency and data flow | Accepted (principles) |
+| [0006](0006-testing-and-fixture-strategy.md) | Testing and fixture strategy | Accepted |
+| [0007](0007-concurrency-and-data-flow.md) | Concurrency and data flow | Accepted |
 | [0008](0008-license-selection.md) | Project license: MIT | Accepted |
-| [0009](0009-rtl-sdr-driver.md) | RTL-SDR driver approach | Proposed (decide in M1) |
+| [0009](0009-rtl-sdr-driver.md) | RTL-SDR driver approach | Accepted |
 
 Template:
 

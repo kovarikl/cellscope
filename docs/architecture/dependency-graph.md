@@ -23,8 +23,9 @@ flowchart LR
     rtlsdr --> core
 ```
 
-Today (M0) only `core`, `sdr`, `gsm` and `cli` exist; the edges in use are
-`cli → gsm`, `cli → core`, `gsm → core`, `sdr → core`.
+Today (M1) `core`, `sdr`, `gsm`, `rtlsdr` and `cli` exist; the edges in use
+are `cli → gsm`, `cli → core`, `gsm → core`, `sdr → core`, `rtlsdr → sdr`,
+`rtlsdr → core`. The CLI uses the backend from M7.
 
 ## Rules and their reasons
 
@@ -51,7 +52,9 @@ When a planned crate is created, add its `wrappers` entry in the same change.
 
 ## Third-party dependencies
 
-Current (M0): `clap`, `tracing`, `tracing-subscriber`, all used by
-`cellscope-cli` only. `tracing` will be allowed in libraries for diagnostics.
+Current (M1): `clap`, `tracing`, `tracing-subscriber` in `cellscope-cli`;
+`num-complex`, `serde`, `serde_json`, `sha2` in `cellscope-sdr`; `rtl-sdr-rs`
+in `cellscope-rtlsdr` only (enforced by a `wrappers` entry). `tracing` will be
+allowed in libraries for diagnostics.
 Planned additions and their evaluation are in
 [`../development/dependencies.md`](../development/dependencies.md).

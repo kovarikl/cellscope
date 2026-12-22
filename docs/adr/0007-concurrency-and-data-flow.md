@@ -1,7 +1,7 @@
 # 0007 — Concurrency and data flow
 
-- Status: Accepted (principles); channel crate choice in M1.
-- Date: 2026-12-21
+- Status: Accepted. Channel choice decided in M1.
+- Date: 2026-12-21, channel choice 2026-12-22
 
 ## Decision
 
@@ -14,6 +14,15 @@
 - Every buffer carries its first sample index; discontinuities are explicit.
 - Cancellation via a shared token and bounded-time reads; workers joined on
   drop; worker panics surface as a `Failed` event.
+
+- Channels: `std::sync::mpsc::sync_channel`; no channel crate. Every queue
+  so far has one producer, one consumer and one thing to wait for. The
+  RTL-SDR backend uses a pair (full and free buffers) as its recycled pool.
+  `crossbeam-channel` remains the fallback if a thread has to wait on several
+  channels at once (M6).
+- On overrun the *incoming* transfer is dropped, not the oldest queued one: a
+  std sender cannot remove queued items, and either way the reader sees one
+  gap of known size.
 
 Full rationale: `docs/architecture/concurrency.md`.
 

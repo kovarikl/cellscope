@@ -1,7 +1,6 @@
 # Data flow
 
-Status: **design** (M0). Nothing below the "Band planning" stage is
-implemented yet. Numbers marked UNVERIFIED must be measured before relying on
+Status: **design**, except acquisition and conversion, which M1 implements. Numbers marked UNVERIFIED must be measured before relying on
 them.
 
 ## End-to-end pipeline
@@ -29,7 +28,7 @@ flowchart LR
 |---|---|---|---|
 | Band planning | scanner (uses `gsm::band`, `sdr::TuningCapabilities`) | M2 | band set × device capabilities → list of tunable centre frequencies and ARFCNs; untunable bands reported, not silently dropped. |
 | Acquisition | sdr / backend | M1 | device or file → buffers of raw samples with sample-clock index. |
-| Conversion | sdr | M1 | `cu8` bytes → `Complex<f32>` (zero offset convention: open question, see project state). |
+| Conversion | sdr | M1 | `cu8` bytes → `Complex<f32>` (convention in `cellscope_sdr::sample`). |
 | Spectrum analysis | dsp | M2 | samples → averaged PSD bins with frequency axis. |
 | Candidate detection | scanner (+ dsp helpers) | M2 | PSD → ARFCNs with relative power above a measured noise floor. |
 | Channel selection | dsp + gsm::phy | M3 | wideband samples → single-carrier baseband at a GSM-friendly rate. |
@@ -63,12 +62,11 @@ it surveys.
 ### Sample rates (open)
 
 - GSM symbol rate is 1 625/6 ksymb/s ≈ 270.833 ksymb/s (TS 45.004 §2.1).
-- RTL-SDR sample rate options and the highest rate without dropped samples on
-  the V4 are **UNVERIFIED**; rtl-sdr.com's V4 page does not state them. M1
-  measures sample loss at candidate rates on the target host.
+- The V4 delivered 2.4 MS/s for 60 s without loss and loses samples at
+  3.2 MS/s (measured in M1 on macOS, `docs/development/hardware.md`).
 - Choice between (a) capturing at an integer multiple of the symbol rate,
   using the RTL2832U's internal resampler, and (b) capturing at a convenient
-  rate and resampling rationally in `dsp` is an M1/M3 open question. (b) is
+  rate and resampling rationally in `dsp` is an open question for M3. (b) is
   the default assumption because it works for recordings at any rate.
 
 ## Data products

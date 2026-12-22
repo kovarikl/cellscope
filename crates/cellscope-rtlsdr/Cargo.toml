@@ -1,0 +1,26 @@
+[package]
+name = "cellscope-rtlsdr"
+description = "RTL-SDR backend for Cellscope: implements the cellscope-sdr IqSource interface. Receive only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[features]
+# Builds tests/hardware.rs. Running it also needs CELLSCOPE_HW_TESTS=1 and
+# `--ignored`; see docs/development/hardware.md.
+hardware-tests = []
+
+[dependencies]
+cellscope-core.workspace = true
+cellscope-sdr.workspace = true
+rtl-sdr-rs.workspace = true
+
+[[test]]
+name = "hardware"
+required-features = ["hardware-tests"]
+
+[lints]
+workspace = true

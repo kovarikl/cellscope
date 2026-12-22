@@ -8,6 +8,8 @@ run() { echo "+ $*"; "$@"; }
 
 run cargo fmt --all -- --check
 run cargo clippy --workspace --all-targets --locked -- -D warnings
+# Compiles the hardware tests; running them needs a receiver.
+run cargo clippy -p cellscope-rtlsdr --all-targets --features hardware-tests --locked -- -D warnings
 run cargo test --workspace --all-targets --locked
 run cargo test --workspace --doc --locked
 RUSTDOCFLAGS="-D warnings" run cargo doc --workspace --no-deps --locked

@@ -1,5 +1,8 @@
 # Handoff: starting M3 (GSM physical layer)
 
+**Used on 2026-12-22.** Kept as a template; the current state is in
+[project-state.md](project-state.md).
+
 Use this once the M2 pull request is merged and the owner has approved
 starting M3. Paste the prompt below into a fresh session in the repository
 root.

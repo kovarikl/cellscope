@@ -82,6 +82,8 @@ name = "cellscope-gsm"
 version = "0.0.0"
 dependencies = [
  "cellscope-core",
+ "cellscope-dsp",
+ "num-complex",
 ]
 
 [[package]]

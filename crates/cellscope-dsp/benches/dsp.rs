@@ -5,7 +5,7 @@
 #![allow(clippy::unwrap_used, reason = "the parameters are constants")]
 
 use cellscope_dsp::fir::low_pass;
-use cellscope_dsp::{FirDecimator, FrequencyShifter, Sample, SpectrumEstimator, Window};
+use cellscope_dsp::{FirDecimator, FrequencyShifter, Resampler, Sample, SpectrumEstimator, Window};
 use divan::counter::ItemsCount;
 use divan::{Bencher, black_box};
 
@@ -50,5 +50,18 @@ fn fir_101_taps(bencher: Bencher<'_, '_>, decimation: usize) {
     bencher.counter(ItemsCount::new(SAMPLES)).bench_local(|| {
         out.clear();
         filter.process(black_box(&x), &mut out);
+    });
+}
+
+/// The channel filter of the GSM receiver at 2.4 MS/s: 180 taps, 1.083 MS/s
+/// out.
+#[divan::bench]
+fn resample_180_taps(bencher: Bencher<'_, '_>) {
+    let x = signal();
+    let mut resampler = Resampler::new(2.4e6, 6.5e6 / 6.0, 90e3, 180).unwrap();
+    let mut out = Vec::with_capacity(SAMPLES);
+    bencher.counter(ItemsCount::new(SAMPLES)).bench_local(|| {
+        out.clear();
+        resampler.process(black_box(&x), &mut out);
     });
 }

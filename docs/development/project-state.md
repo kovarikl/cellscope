@@ -48,8 +48,8 @@ start until the owner gives the go-ahead (see the handoff:
 | `cargo deny check` (cargo-deny 0.22.3) | pass (`unused-wrapper` warnings expected for crates not created yet) |
 | Dependency ban negative test | adding `cellscope-gsm` to `cellscope-sdr` → `cargo deny check bans` fails as intended (reverted) |
 | Mutation check on band table | DCS 1800 origin altered → 2 tests fail as intended (reverted) |
-| GitHub Actions CI | **never run** — no remote repository |
-| Linux | **not run** |
+| GitHub Actions CI | pass — all jobs on commit `ab4741f`, [run 51014478643](https://github.com/kovarikl/cellscope/actions/runs/51014478643) |
+| Linux | pass — build and tests in CI (`ubuntu-latest`); no local Linux run |
 | Hardware | **none attached; nothing hardware-verified** |
 
 ## Work in progress
@@ -60,8 +60,6 @@ None.
 
 - **No RTL-SDR available to the agent.** M1 hardware criteria need the owner
   to run opt-in tests.
-- **No Git remote**, so CI has not executed. M0 is committed locally on
-  `main` (initial commit); nothing has been pushed.
 
 ## Unverified assumptions
 
@@ -74,9 +72,6 @@ None.
   PDF page before M3 relies on it.
 - BCCH carrier transmits on all timeslots with dummy bursts (TS 45.002
   §5.2.6): to confirm in M2 before using it for carrier classification.
-- CI workflow syntax and action versions (`actions/checkout@v7`,
-  `Swatinem/rust-cache@v2`, `EmbarkStudios/cargo-deny-action@v2`) are
-  current per their GitHub releases on 2026-12-21 but have not run.
 
 ## Open technical questions
 
@@ -99,5 +94,4 @@ and a ready-to-use prompt: [handoff-m1.md](handoff-m1.md).
 
 ## Decisions requiring owner approval
 
-1. Whether to create a Git remote and push (then CI runs).
-2. Go-ahead for M1.
+1. Go-ahead for M1.

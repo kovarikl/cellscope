@@ -34,7 +34,7 @@ flowchart LR
 - **Tests:** unit tests for core frequency types, sdr capabilities, gsm band
   tables (golden + cross-check); CLI end-to-end tests.
 - **Docs:** everything listed in `docs/`.
-- **Risks:** CI never executed until a remote exists.
+- **Risks:** none open; CI first passed on 2026-12-22.
 - **Hardware:** none.
 
 ## M1 — IQ input foundation

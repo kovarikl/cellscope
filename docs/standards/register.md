@@ -53,6 +53,7 @@ the 3GPP 45-series and 44-series index pages.
 | Spec | Why it may be needed | Status |
 |---|---|---|
 | TS 23.003 Numbering, addressing and identification | Definition of MCC/MNC/LAI/CGI as identifiers (24.008 gives the encoding). | Not reviewed. Add when M5 needs it. |
+| TS 44.004 Layer 1; General requirements | Order of bit transmission. TS 44.018 §9.1.30a (SCH) and TS 44.006 §5.8.2 (BCCH blocks) refer to it. V19.0.0 exists on the ETSI server (seen 2026-12-22, 0.5 MB). | **Proposed**, needs the owner's approval. Until then the order is confirmed by real signals and Osmocom's decoder only (traceability, note 1). |
 | TS 45.008 Annex / TS 45.005 §6 reference sensitivity | Choosing SNR levels for robustness tests (M8). | Already in baseline docs; specific clauses not yet reviewed. |
 
 ## Non-standards references

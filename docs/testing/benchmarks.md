@@ -2,6 +2,40 @@
 
 Only measured numbers. Add machine, toolchain, commit and command to each set.
 
+## 2026-12-22, M3: synchronisation
+
+Same machine and toolchain as below. Success rates are properties of the
+algorithm, not of the machine.
+
+Synthetic bursts at 2.4 MS/s, 400 trials per line, each with other data, noise,
+timing, BSIC and frame number:
+`cargo test --release -p cellscope-gsm --test synchronisation -- --ignored --nocapture`.
+Es/N0 is energy per symbol over noise density. No trial gave a wrong result.
+
+| Es/N0 | FCCH found | SCH decoded | Frequency error, rms | Timing error, rms (symbols) |
+|---|---|---|---|---|
+| −2 dB | 35 % | 21 % | 130 Hz | 0.20 |
+| 0 dB | 95 % | 90.5 % | 92 Hz | 0.14 |
+| 2 dB | 100 % | 99.5 % | 66 Hz | 0.10 |
+| 4 dB | 100 % | 100 % | 50 Hz | 0.07 |
+| 8 dB | 100 % | 100 % | 29 Hz | 0.04 |
+| 20 dB | 100 % | 100 % | 7 Hz | 0.01 |
+
+- Frequency offset at 8 dB: 100 % from −15 to +15 kHz; at ±20 kHz, the limit
+  of the search, 0 % and 67 %.
+- An echo as strong as the first path at 12 dB: 100 % at 0.5, 1, 1.5, 2 and 4
+  symbols. At 3 symbols 0 %: with the phase used it cancels the FCCH tone.
+
+Channel filter, bursts decoded in seven recordings (`m2-egsm-*`), 14 cells:
+
+| −6 dB cut-off | 80 kHz | **90 kHz** | 100 kHz | 110 kHz | 120 kHz |
+|---|---|---|---|---|---|
+| Bursts | 226 | **246** | 243 | 229 | 220 |
+
+Computing: the resampler takes 17.4 MS/s of input (180 taps,
+`cargo bench -p cellscope-dsp resample`). Everything from capture to BSIC takes
+about 0.2 s per carrier and second of capture, on one core.
+
 ## 2026-12-22, M2
 
 Apple M1 Pro (8 cores, on battery), macOS 27.2, Rust 1.100.1, commit `a17aa04`,

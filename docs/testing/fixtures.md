@@ -37,6 +37,13 @@ read by `tests/sigmf.rs`.
 `cellscope_sdr::SyntheticSource` produces tones and seeded noise at run time;
 its scenes are written in the tests, so no files are needed.
 
+`crates/cellscope-gsm/tests/support` generates a broadcast carrier: TDMA frames
+with FCCH and SCH bursts in their places on timeslot 0 and random bursts
+elsewhere, GMSK as in TS 45.004 §2, a random phase per burst. A `Scene` sets
+sample rate, carrier position, frequency error, delay, Es/N0, one echo, BSIC,
+first frame number and seed. Nothing is stored: the same scene always gives the
+same samples. It shares no code or constants with the receiver.
+
 ## Recordings
 
 ### Format: SigMF (ADR 0006)
@@ -86,6 +93,9 @@ dataset names, mandatory extensions).
   `.gitignore` exception after owner review.
 - Each `.sigmf-meta` records the data checksum in `core:sha512` (field name
   confirmed in the official SigMF v1.2.6 JSON schema).
+- **Never commit channels together with the identity codes received on them**
+  (owner decision, 2026-12-22): the combination reveals where a recording was
+  made. Such lists stay in `fixtures/local/`.
 - Recordings contain only broadcast channels of public networks. Before
   sharing a recording, check local law on publishing radio recordings and
   limit content to the BCCH carrier bandwidth where possible.

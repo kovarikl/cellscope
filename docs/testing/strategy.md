@@ -51,9 +51,9 @@ no SDR attached.
 
 | Impairment / failure | How it will be tested | Milestone |
 |---|---|---|
-| Additive noise | Synthetic bursts at a sweep of SNRs; record decode rate vs SNR. | M3–M4, M8 |
-| Frequency offset | Synthetic carrier offsets up to the RTL-SDR TCXO bound plus BTS tolerance (TS 45.010 §5.1). | M3 |
-| Timing offset / fractional delay | Synthetic captures with sub-sample delays. | M3 |
+| Additive noise | Synthetic bursts at a sweep of SNRs; record decode rate vs SNR (SCH done in M3, [benchmarks](benchmarks.md)). | M3–M4, M8 |
+| Frequency offset | Synthetic carrier offsets up to the RTL-SDR TCXO bound plus BTS tolerance (TS 45.010 §5.1) (done, ±15 kHz). | M3 |
+| Timing offset / fractional delay | Synthetic captures with sub-sample delays (done). | M3 |
 | Sample discontinuities | `MockSource` scripts with losses (M1, done); pipeline must re-sync and mark gaps (M6). | M1, M6 |
 | Truncated input | Files cut mid-buffer, mid-burst, mid-message. | M1, M5 |
 | Malformed broadcast messages | Fuzz-style tests (proptest) on RR/L2 parsers: no panics, typed errors. | M5 |

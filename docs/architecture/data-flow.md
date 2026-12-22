@@ -1,6 +1,6 @@
 # Data flow
 
-Status: implemented up to candidate detection (M1, M2); the rest is **design**.
+Status: implemented up to SCH decoding (M1 to M3); the rest is **design**.
 Numbers marked UNVERIFIED must be measured before relying on them.
 
 ## End-to-end pipeline
@@ -70,15 +70,15 @@ it surveys.
 | Overhead per hop | 0.27 s (stream restart) |
 | Computing | far faster than real time, see [benchmarks](../testing/benchmarks.md) |
 
-### Sample rates (open)
+### Sample rates
 
 - GSM symbol rate is 1 625/6 ksymb/s ≈ 270.833 ksymb/s (TS 45.004 §2.1).
 - The V4 delivered 2.4 MS/s for 60 s without loss and loses samples at
   3.2 MS/s (measured in M1 on macOS, `docs/development/hardware.md`).
-- Choice between (a) capturing at an integer multiple of the symbol rate,
-  using the RTL2832U's internal resampler, and (b) capturing at a convenient
-  rate and resampling rationally in `dsp` is an open question for M3. (b) is
-  the default assumption because it works for recordings at any rate.
+- Captures are at any convenient rate. `gsm::phy::ChannelSelector` resamples
+  each carrier to four samples per symbol, 1.0833 MS/s
+  ([ADR 0010](../adr/0010-resampling.md)). Buffer positions map back to the
+  capture without a delay.
 
 ## Data products
 

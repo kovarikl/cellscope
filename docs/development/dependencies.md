@@ -30,7 +30,7 @@ Data from crates.io on 2026-12-21.
 | rustfft | 6.4.1 | MIT OR Apache-2.0 | FFT for PSD and FCCH detection (M2/M3) | Pure Rust, SIMD (NEON/AVX), widely used (44M downloads), MSRV 1.61. **Planned.** |
 | serde + serde_json | 1.0.230 / 1.0.157 | MIT OR Apache-2.0 | SigMF metadata (M1), results export (M7) | Optional `serde` feature on library crates. **Planned.** |
 | csv | 1.4.0 | Unlicense/MIT | CSV export (M7) | Mature. Unlicense would need adding to the allow-list, or choose the MIT side (deny handles OR). **Planned, CLI only.** |
-| rtl-sdr-rs | 0.4.5 | MPL-2.0 | RTL-SDR backend (M1) | Pure Rust over `nusb`, claims Blog V4 support. Single maintainer, low download count, lists `mockall` as a normal dependency. MPL-2.0 must be added to the license allow-list. **Candidate**, see ADR 0009. |
+| rtl-sdr-rs | 0.4.5 | MPL-2.0 | RTL-SDR backend (M1) | Pure Rust over `nusb`, claims Blog V4 support. Single maintainer, low download count, lists `mockall` as a normal dependency. Compatible with our MIT license; add MPL-2.0 to the allow-list if selected. **Candidate**, see ADR 0009. |
 | nusb | 0.2.9 | Apache-2.0 OR MIT | transitively via rtl-sdr-rs | Pure Rust USB; maintained. |
 | crossbeam-channel | 0.5.17 | MIT OR Apache-2.0 | event/IQ queues if std mpsc is insufficient | **Fallback only** (ADR 0007). |
 | rand + rand_chacha | 0.10.5 / 0.10.1 | MIT OR Apache-2.0 | Seeded noise for synthetic fixtures (M2/M3) | dev-dependency or generator-only. **Planned.** |

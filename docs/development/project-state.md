@@ -1,7 +1,8 @@
 # Project state
 
 Snapshot for resuming work without conversation history. Replace stale
-content; do not append a log. Last updated: 2026-12-21 (end of M0).
+content; do not append a log. Last updated: 2026-12-22 (M0 plus license and
+CI sample).
 
 ## Current milestone
 
@@ -31,13 +32,17 @@ start until the owner gives the go-ahead (see the handoff:
   (strategy, fixtures, validation), ADRs 0001–0009, AGENTS.md/CLAUDE.md,
   scoped GSM instructions, three Claude skills.
 
-## Validation status (observed 2026-12-21, macOS 27.2.1 arm64, Rust 1.100.1)
+- MIT license (ADR 0008). Recordings stay local; a synthetic 8 KiB tone
+  (`fixtures/synthetic/ci-tone`) is committed for CI. No real GSM recording
+  exists yet.
+
+## Validation status (observed 2026-12-22, macOS 27.2.1 arm64, Rust 1.100.1)
 
 | Check | Result |
 |---|---|
 | `cargo fmt --all -- --check` | pass |
 | `cargo clippy --workspace --all-targets --locked -- -D warnings` | pass |
-| `cargo test --workspace --all-targets --locked` | pass — 22 tests (core 7, sdr 5, gsm 7, cli e2e 3) |
+| `cargo test --workspace --all-targets --locked` | pass — 24 tests (core 7, sdr 5 + 2 fixture, gsm 7, cli e2e 3) |
 | `cargo test --workspace --doc --locked` | pass (no doc tests yet) |
 | `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked` | pass |
 | `cargo deny check` (cargo-deny 0.22.3) | pass (`unused-wrapper` warnings expected for crates not created yet) |
@@ -53,8 +58,6 @@ None.
 
 ## Known blockers
 
-- **License not chosen** (ADR 0008). Blocks outside contributions and any
-  publishing. Owner decision.
 - **No RTL-SDR available to the agent.** M1 hardware criteria need the owner
   to run opt-in tests.
 - **No Git remote**, so CI has not executed. M0 is committed locally on
@@ -71,7 +74,6 @@ None.
   PDF page before M3 relies on it.
 - BCCH carrier transmits on all timeslots with dummy bursts (TS 45.002
   §5.2.6): to confirm in M2 before using it for carrier classification.
-- SigMF checksum field name (`core:sha512`): to confirm in M1.
 - CI workflow syntax and action versions (`actions/checkout@v7`,
   `Swatinem/rust-cache@v2`, `EmbarkStudios/cargo-deny-action@v2`) are
   current per their GitHub releases on 2026-12-21 but have not run.
@@ -85,9 +87,7 @@ None.
 3. Channel implementation: `std::sync::mpsc::sync_channel` vs
    `crossbeam-channel` — M1.
 4. Driver: `rtl-sdr-rs` vs FFI to Osmocom librtlsdr ≥ 2.0.0 (ADR 0009) — M1.
-5. Storage for large recordings (Git LFS, release assets, object storage) —
-   owner, before M2's real-recording criteria.
-6. Pause semantics for live devices (frontend-integration.md) — M6.
+5. Pause semantics for live devices (frontend-integration.md) — M6.
 
 ## Next recommended task
 
@@ -99,7 +99,5 @@ and a ready-to-use prompt: [handoff-m1.md](handoff-m1.md).
 
 ## Decisions requiring owner approval
 
-1. Project license (ADR 0008).
-2. Whether to create a Git remote and push (then CI runs).
-3. Recording storage strategy (open question 5).
-4. Go-ahead for M1.
+1. Whether to create a Git remote and push (then CI runs).
+2. Go-ahead for M1.

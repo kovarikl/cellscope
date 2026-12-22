@@ -1,12 +1,20 @@
 # 0008 — Project license
 
-- Status: **Open — requires the owner's decision.** No license has been
-  applied; `Cargo.toml` has no `license` field and there is no `LICENSE`
-  file. Until a license is chosen, the code is all-rights-reserved by
-  default, which blocks outside contributions.
+- Status: Accepted (owner decision, 2026-12-22)
 - Date: 2026-12-21
 
-## Options
+## Decision
+
+**MIT**, copyright Lukáš Kovařík, for the whole repository. See `LICENSE`.
+
+Consequences: anyone may reuse the code, including in closed-source products,
+if they keep the notice. Dependencies must be compatible with MIT
+distribution; `deny.toml` allows MIT, Apache-2.0 and Unicode-3.0. MPL-2.0
+(`rtl-sdr-rs`) is compatible as an unmodified dependency and is added to the
+allow-list only if ADR 0009 selects that driver. Binaries that link a GPL
+driver such as librtlsdr must follow the GPL.
+
+## Options considered
 
 | Option | Fits | Watch out for |
 |---|---|---|
@@ -22,10 +30,3 @@
 - librtlsdr (alternative backend) is **GPL-2.0**; linking it from a backend
   crate makes that crate's distributed binaries GPL-bound. Keeping it in a
   separate, optional crate limits the effect.
-- `deny.toml` holds a provisional dependency license allow-list (MIT,
-  Apache-2.0, Unicode-3.0) to update once this is decided.
-
-## Decision
-
-Pending. Recommended for discussion: `MIT OR Apache-2.0` for the library
-crates, which keeps them reusable by any frontend. Owner to confirm.

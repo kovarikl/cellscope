@@ -167,7 +167,7 @@ flowchart LR
 - **Dependencies:** M7.
 - **Deliverables:** impairment test matrix (docs/testing/strategy.md),
   profiling, measured benchmarks, long-run test, error-recovery paths,
-  release checklist (license must be decided by then).
+  release checklist.
 - **Acceptance criteria:** documented decode performance vs SNR/offset;
   real-time processing at the chosen sample rate on a stated reference
   machine (measured); 24 h continuous run without growth in memory or

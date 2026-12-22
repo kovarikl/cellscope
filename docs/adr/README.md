@@ -16,7 +16,7 @@ when implemented), **Accepted**, **Open** (needs an owner decision),
 | [0005](0005-frontend-independent-interface.md) | Frontend-independent application interface | Proposed (M6) |
 | [0006](0006-testing-and-fixture-strategy.md) | Testing and fixture strategy | Accepted; SigMF adoption Proposed (M1) |
 | [0007](0007-concurrency-and-data-flow.md) | Concurrency and data flow | Accepted (principles) |
-| [0008](0008-license-selection.md) | Project license | **Open — owner decision** |
+| [0008](0008-license-selection.md) | Project license: MIT | Accepted |
 | [0009](0009-rtl-sdr-driver.md) | RTL-SDR driver approach | Proposed (decide in M1) |
 
 Template:

@@ -43,9 +43,10 @@ cell scanner. Start milestone M1 (IQ input foundation).
    project-state updated, and a report separating verified, unverified,
    planned and hardware-dependent items. Do not start M2.
 
-Ask the owner before: choosing a license, adding MPL-2.0 (rtl-sdr-rs) to the
-deny.toml license allow-list if the license decision is still open, pushing
-or publishing anything, or when hardware results are needed.
+If ADR 0009 selects rtl-sdr-rs, add MPL-2.0 to the deny.toml allow-list (the
+project is MIT, ADR 0008; MPL-2.0 is compatible as a dependency). Ask the
+owner before pushing or publishing anything, or when hardware results are
+needed.
 ```
 
 ## Context the next session needs
@@ -56,6 +57,6 @@ or publishing anything, or when hardware results are needed.
   Blog V4.
 - `cargo-deny` 0.22.3 is installed on the owner's machine in
   `~/.cargo/bin`.
-- M1 makes `rtl-sdr-rs`'s license (MPL-2.0) relevant: it is not in the
-  provisional allow-list. That is tied to the open license decision
-  (ADR 0008).
+- `fixtures/synthetic/ci-tone` is a committed 8 KiB `cu8` tone at
+  +sample_rate/4: use it for the conversion and SigMF reader tests. Our own
+  script wrote it, so it does not count as the independent SigMF file.

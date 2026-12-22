@@ -1,9 +1,8 @@
 # Contributing
 
-Thanks for your interest. Until a license is chosen
-([ADR 0008](docs/adr/0008-license-selection.md)), outside contributions
-cannot be accepted. The rules below apply to the owner and to coding agents
-now, and to everyone once the project opens.
+Thanks for your interest. Cellscope is licensed under the [MIT License](LICENSE);
+contributions are accepted under the same license. The rules below apply to
+everyone, including coding agents.
 
 ## Ground rules
 

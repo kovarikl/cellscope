@@ -1,0 +1,17 @@
+{
+  "global": {
+    "core:datatype": "cu8",
+    "core:version": "1.2.6",
+    "core:sample_rate": 1000000,
+    "core:sha512": "03f0001f526e6e8996653be8b5a30b0589c1999fc217cf266f9c339eeade2038a7180aa20adf98894e2703d5a3013efee8178b082b56558d6767b1d18497d320",
+    "core:description": "Synthetic, noise-free tone at +250 kHz (+sample_rate/4), 4096 samples. Not a radio recording; not GSM.",
+    "core:recorder": "scripts/generate-ci-tone.py",
+    "core:author": "Lukáš Kovařík"
+  },
+  "captures": [
+    {
+      "core:sample_start": 0
+    }
+  ],
+  "annotations": []
+}

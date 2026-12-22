@@ -44,5 +44,4 @@ rules: [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md).
 
 ## License
 
-**Not yet chosen.** Until the owner picks one (see
-[ADR 0008](docs/adr/0008-license-selection.md)), all rights are reserved.
+[MIT](LICENSE), © 2026 Lukáš Kovařík.

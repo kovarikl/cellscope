@@ -1,0 +1,2 @@
+# IQ sample data is binary: never normalise line endings or diff as text.
+*.sigmf-data binary

@@ -15,8 +15,8 @@
   generator output is either regenerated in tests or committed when small
   (< 1 MiB), with its SHA-256.
 - Real recordings use SigMF metadata (`.sigmf-meta`, committed) plus data
-  (`.sigmf-data`, not committed by default; fetched by checksum from external
-  storage). Cellscope-specific metadata (expected observations, provenance)
+  (`.sigmf-data`, not committed; kept on the
+  owner's machine, see `docs/testing/fixtures.md`). Cellscope-specific metadata (expected observations, provenance)
   goes in a namespaced extension object, e.g. `cellscope:expected`.
 - Hardware tests are opt-in (`#[ignore]` plus an environment variable and a
   Cargo feature on the backend crate). CI never needs a device.

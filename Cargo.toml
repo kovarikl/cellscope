@@ -23,7 +23,8 @@ edition = "2024"
 # Only the pinned toolchain is tested. Do not lower this without CI coverage.
 rust-version = "1.100"
 publish = false
-# license: deliberately unset until the owner selects one (docs/adr/0008-license-selection.md).
+license = "MIT"
+authors = ["Lukáš Kovařík"]
 
 [workspace.dependencies]
 cellscope-core = { path = "crates/cellscope-core" }

@@ -24,7 +24,7 @@ seven crates.
   `[workspace.lints]`).
 - Toolchain pinned in `rust-toolchain.toml` (1.100.1). `rust-version` equals
   the pinned minor version, because that is the only version tested.
-- All crates are `publish = false` until a license is chosen and a release
+- All crates are `publish = false` until a release
   is planned.
 - Cross-crate integration tests live in the crate that owns the behaviour
   (`crates/*/tests/`). The root `tests/` directory of the brief was dropped:

@@ -6,7 +6,7 @@ content; do not append a log. Last updated: 2026-12-22 (M1).
 ## Current milestone
 
 **M1 — IQ input foundation: complete pending owner review**, on branch
-`m1-iq-input-foundation` (not pushed). M2 must not start until the owner
+`m1-iq-input-foundation`. M2 must not start until the owner
 gives the go-ahead.
 
 | M1 acceptance criterion | Status | Evidence |
@@ -33,7 +33,7 @@ can confirm ARFCN 26, 68 and 80 with SDR++.
   conformance suite and `MockSource`.
 - M1, `cellscope-rtlsdr` (not a default member): enumeration and
   `RtlSdrSource` on `rtl-sdr-rs`; opt-in hardware tests; `record` example.
-- CI job `hardware-compile`, not yet run (nothing has been pushed).
+- CI job `hardware-compile`, first run with the M1 pull request.
 
 ## Validation status (observed 2026-12-22, macOS 27.2 arm64, Rust 1.100.1)
 
@@ -42,7 +42,7 @@ can confirm ARFCN 26, 68 and 80 with SDR++.
 | `scripts/check.sh` | pass — 64 tests (core 7, sdr 39, rtlsdr 8, gsm 7, cli 3) |
 | Hardware tests on the V4 | pass, including the unplug test (run by the owner) |
 | Mutation checks | zero offset 128 instead of 127.5 → conversion tests fail; stale first transfer kept → restart test fails (both reverted) |
-| GitHub Actions CI | last run on M0 (`ab4741f`); **M1 has not run in CI** |
+| GitHub Actions CI | see the M1 pull request; not recorded here yet |
 | Linux | M1 not built or tested there |
 
 ## Work in progress
@@ -84,12 +84,12 @@ Settled in M1: `cu8` zero level 127.5 (ADR 0002), std channels (ADR 0007),
 
 ## Next recommended task
 
-After owner review: **M2 — RF observation**
-([roadmap](roadmap.md)). 15 captures of 2 s across 936–958 MHz are in
+After owner review: **M2 — RF observation** ([roadmap](roadmap.md)). Context
+and a ready-to-use prompt: [handoff-m2.md](handoff-m2.md). 15 captures of 2 s across 936–958 MHz are in
 `fixtures/local/` on the owner's machine (git-ignored, 143 MB) and can serve
 as first real input.
 
 ## Decisions requiring owner approval
 
-1. Push the branch and open a pull request (this also runs CI for M1).
+1. Review and merge the M1 pull request.
 2. Go-ahead for M2.

@@ -11,7 +11,7 @@
 | Python 3 + `pypdf` | optional | `scripts/extract-standards-text.py` (greppable spec text) |
 | RTL-SDR driver | **not needed** for default builds | hardware work only, see [hardware.md](hardware.md) |
 
-The default workspace needs no native libraries.
+No crate needs a native library, the RTL-SDR backend included.
 
 ```sh
 # one-time
@@ -27,17 +27,18 @@ scripts/fetch-standards.sh        # downloads the spec PDFs (~17 MB) to docs/sta
 ```sh
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo clippy -p cellscope-rtlsdr --all-targets --features hardware-tests --locked -- -D warnings
 cargo test --workspace --all-targets --locked
 cargo test --workspace --doc --locked
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
 cargo deny check
 ```
 
-Hardware-enabled checks (from M1, not in default runs):
+Hardware tests: CI compiles them, only a person with a receiver runs them
+([hardware.md](hardware.md)):
 
 ```sh
-cargo clippy -p cellscope-rtlsdr --all-targets -- -D warnings    # compile-only, CI
-CELLSCOPE_HW_TESTS=1 cargo test -p cellscope-rtlsdr --features hardware-tests -- --ignored   # local, device attached
+cargo clippy -p cellscope-rtlsdr --all-targets --features hardware-tests --locked -- -D warnings
 ```
 
 ## Lints

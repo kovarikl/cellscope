@@ -8,6 +8,18 @@ without an entry is not accepted as validation.
 | GSM-FREQ-GOLDEN-1 | `cellscope-gsm` `band::tests::golden_uplink_downlink_pairs` | 18 (band, ARFCN, Fl, Fu) tuples at every band's first/last ARFCN plus P-GSM ARFCN 62 | Hand-computed on 2026-12-21 from the formulas in TS 45.005 V19.0.0 Table 2-2 (PDF page 18), entered as integer-Hz literals rather than computed by the code under test | Evaluate each formula by hand, e.g. E-GSM n = 975: 890 + 0.2·(975 − 1024) = 880.2 MHz; +45 MHz = 925.2 MHz |
 | GSM-FREQ-EDGES-1 | `band::tests::every_carrier_lies_inside_its_band` | Downlink band edges for 9 bands | TS 45.005 V19.0.0 §2 band list (PDF pages 15–17), a different part of the spec from Table 2-2 | Read §2 items iii, iv, viii–xi, xiii–xv |
 | SDR-TONE-1 | `cellscope-sdr` `tests/ci_tone_fixture.rs` | Repeating `cu8` (I, Q) pairs (192,192), (63,192), (63,63), (192,63) | By hand, 2026-12-22: phases 45°, 135°, 225°, 315° with components symmetric about 127.5; +90° per sample is +sample_rate/4 | `scripts/generate-ci-tone.py` |
+| SDR-CU8-1 | `cellscope-sdr` `sample::tests::cu8_matches_hand_computed_values` | 8 (byte, value) pairs | By hand, 2026-12-22, from the convention in `sample.rs`: (2b - 255)/255 | Evaluate the fraction, e.g. 192: 129/255 = 0.505882 |
+| SIGMF-PY-1 | `cellscope-sdr` `tests/sigmf.rs`, `tests/conformance.rs` | `fixtures/golden/sigmf-python-cu8` (3 segments, a loss, two frequencies) and `sigmf-python-cf32` (fractional sample rate) | Metadata written and schema-checked by SigMF Python 1.16.1 on 2026-12-22. Sample values are formulas, stated in the script and repeated in the tests | `scripts/generate-sigmf-python-fixtures.py` (byte-identical on a second run) |
+| TIME-UTC-1 | `sigmf::metadata::tests::utc_formatting_matches_the_date_command` | 7 Unix times with UTC dates, incl. leap days and century rules | macOS `date -u -r <seconds>`, 2026-12-22 | Run the command |
+| RNG-SPLITMIX-1 | `synthetic::tests::splitmix64_matches_published_sequence` | First 5 outputs for seed 1234567 | Published test values of the SplitMix64 task on Rosetta Code | Compare with the task page |
+| RTL-RATE-1 | `cellscope-rtlsdr` `source::tests::sample_rates_match_hand_computed_dividers` | 4 (rate, divider) pairs | By hand, 2026-12-22, from the resampler formula in the rtl-sdr-rs 0.4.5 source: 28.8 MHz · 2²² / rate, lowest two bits cleared, bit 27 copied to bit 28 | Integer division |
+
+## Checks with external tools
+
+| Date | Check | Tool | Result |
+|---|---|---|---|
+| 2026-12-22 | SigMF files written by Cellscope: schema validation and checksum of 15 recordings from the V4 (`cu8`, 2.4 MS/s) | SigMF Python 1.16.1 (`fromfile`, `validate`, `calculate_hash`) | all valid |
+| 2026-12-22 | Centre frequency and sample clock of V4 recordings, by the FCCH tones of three GSM carriers | SigMF Python 1.16.1 and numpy, no Cellscope code | within 1.0 ppm, see [hardware.md](../development/hardware.md) |
 
 ## Planned validation sources
 

@@ -29,8 +29,8 @@ no SDR attached.
 2. **Provenance.** Every vector set has an ID and an entry in
    [validation.md](validation.md): where the values came from, who/what
    produced them, and how to reproduce them.
-3. **Determinism.** Randomness uses a seeded RNG (`rand_chacha` with fixed
-   seeds, from M2); the seed is in the test. Floating-point comparisons use
+3. **Determinism.** Randomness uses a seeded RNG (SplitMix64 in
+   `cellscope_sdr::synthetic`); the seed is in the test. Floating-point comparisons use
    documented tolerances, never `==` (clippy `float_cmp` is on).
 4. **No hardware in default tests.** `cargo test --workspace` must pass on a
    machine with no SDR and no SDR drivers.
@@ -42,6 +42,11 @@ no SDR attached.
    made `golden_uplink_downlink_pairs` and `every_carrier_lies_inside_its_band`
    fail).
 
+7. **One contract for all sources.** Every `IqSource` runs
+   `cellscope_sdr::testing::conformance::check`. The suite is itself tested
+   against sources with deliberate defects. For failures of a source,
+   use the scripted `cellscope_sdr::testing::MockSource`.
+
 ## Robustness plan
 
 | Impairment / failure | How it will be tested | Milestone |
@@ -49,11 +54,11 @@ no SDR attached.
 | Additive noise | Synthetic bursts at a sweep of SNRs; record decode rate vs SNR. | M3–M4, M8 |
 | Frequency offset | Synthetic carrier offsets up to the RTL-SDR TCXO bound plus BTS tolerance (TS 45.010 §5.1). | M3 |
 | Timing offset / fractional delay | Synthetic captures with sub-sample delays. | M3 |
-| Sample discontinuities | Source wrapper that drops spans; pipeline must re-sync and mark gaps. | M1, M6 |
+| Sample discontinuities | `MockSource` scripts with losses (M1, done); pipeline must re-sync and mark gaps (M6). | M1, M6 |
 | Truncated input | Files cut mid-buffer, mid-burst, mid-message. | M1, M5 |
 | Malformed broadcast messages | Fuzz-style tests (proptest) on RR/L2 parsers: no panics, typed errors. | M5 |
-| Device disconnection | Mock `IqSource` returning `DeviceLost` mid-stream. | M1, M6 |
-| Cancellation | Blocking mock source; assert cancel latency bound. | M1, M6 |
+| Device disconnection | `MockSource` disconnects mid-stream (M1, done); hardware test with a person unplugging. | M1, M6 |
+| Cancellation | Conformance suite asserts the latency bound (M1, done). | M1, M6 |
 | Queue saturation | Slow consumer / slow processor mocks; assert bounded memory, counted drops, no event loss for lifecycle events. | M6 |
 | Long-running operation | Replay loop for N iterations (opt-in long test); check memory and handle counts. | M8 |
 

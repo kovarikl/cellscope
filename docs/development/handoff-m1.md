@@ -1,7 +1,7 @@
 # Handoff: starting M1 (IQ input foundation)
 
-Use this when the owner has approved starting M1. Paste the prompt below into
-a fresh Claude Code session in the repository root.
+**Used on 2026-12-22.** Kept as a template for later handoffs; the current
+state is in [project-state.md](project-state.md).
 
 ## Prompt
 

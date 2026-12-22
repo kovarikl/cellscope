@@ -1,7 +1,8 @@
 # Concurrency model
 
-Status: **accepted principles** (ADR 0007); concrete types arrive in M1
-(acquisition) and M6 (scanner). Nothing here is implemented yet.
+Status: **accepted** (ADR 0007). Implemented so far: the acquisition side of
+the RTL-SDR backend (`cellscope-rtlsdr`, M1), which keeps its own USB thread
+and buffer pool behind `IqSource`. The scanner threads arrive in M6.
 
 ## Threads
 
@@ -52,7 +53,7 @@ after profiling shows a need.
    through the application event channel. A slow UI cannot stall acquisition.
 3. **Bounded everything.** The buffer pool has a fixed size; the full-buffer
    queue holds at most N buffers. When processing falls behind on a live
-   device, the acquisition thread **drops the oldest capture and counts the
+   device, the acquisition thread **drops the incoming transfer and counts the
    gap** (sample-index discontinuity); it does not grow memory. For file
    sources, the reader blocks instead (no data loss, processing sets the pace).
 4. **Sample-clock time.** Every buffer carries the index of its first sample
@@ -86,10 +87,9 @@ after profiling shows a need.
 
 ## Channel implementation
 
-`std::sync::mpsc::sync_channel` covers every queue above. `crossbeam-channel`
-(MIT/Apache-2.0, 0.5.17) is the fallback if `select!` over several channels
-or profiling justifies it. Decide in M1 and record it in
-[`../development/dependencies.md`](../development/dependencies.md).
+Decided in M1 (ADR 0007): `std::sync::mpsc::sync_channel` for every queue
+above. `crossbeam-channel` (MIT/Apache-2.0, 0.5.17) is the fallback if
+`select!` over several channels or profiling justifies it.
 
 ## Tests this design needs
 

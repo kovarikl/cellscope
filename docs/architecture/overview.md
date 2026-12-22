@@ -18,8 +18,8 @@ flowchart TB
     end
     subgraph IO["IQ input layer"]
         SDR["cellscope-sdr<br/>IqSource · capabilities · formats"]
-        RTL["cellscope-rtlsdr (M1)<br/>backend, not a default member"]
-        FILE["recorded + synthetic sources (M1, in cellscope-sdr)"]
+        RTL["cellscope-rtlsdr<br/>backend, not a default member"]
+        FILE["recorded + synthetic sources (in cellscope-sdr)"]
     end
     CORE["cellscope-core<br/>Frequency · ranges · (measurements, timestamps, observations)"]
 
@@ -43,8 +43,8 @@ flowchart TB
 | Crate | Status | Responsibility | Must not |
 |---|---|---|---|
 | `cellscope-core` | exists | Small value types shared by ≥ 2 crates: `Frequency`, `FrequencyRange`; later measurement units, sample-clock timestamps, cell observation record. | Hold GSM-, device- or UI-specific logic; become a utility drawer; have third-party deps (serde behind a feature is the planned exception). |
-| `cellscope-sdr` | exists | The IQ input model: sample formats, tuning/gain/sample-rate capabilities, the `IqSource` trait (M1), recorded (SigMF) and synthetic sources (M1), device enumeration interface. | Contain FFI or a device driver; know about GSM. |
-| `cellscope-rtlsdr` | M1 | RTL-SDR backend implementing `IqSource`, capability reporting for V4 (R828D), cancellation-safe reads. Isolates the driver choice (ADR 0009). | Be a default workspace member; leak its types past its API. |
+| `cellscope-sdr` | exists | The IQ input model: sample formats, tuning/gain/sample-rate capabilities, the `IqSource` trait, recorded (SigMF) and synthetic sources, SigMF writer, conformance suite. | Contain FFI or a device driver; know about GSM. |
+| `cellscope-rtlsdr` | exists | RTL-SDR backend implementing `IqSource`, device enumeration, capability reporting for V4 (R828D), cancellation-safe reads. Isolates the driver choice (ADR 0009). | Be a default workspace member; leak its types past its API. |
 | `cellscope-dsp` | M2 | Generic DSP on `Complex<f32>` buffers: windowed FFT/PSD, frequency shifting, FIR filtering, decimation/resampling, power measurement. No protocol knowledge. | Depend on `cellscope-gsm` or `cellscope-sdr`. |
 | `cellscope-gsm` | exists | All GSM-specific processing: band/ARFCN tables (done), burst models, GMSK demodulation, FCCH/SCH sync, channel decoding, LAPDm, System Information parsing. | Depend on SDR crates; decode non-broadcast content. |
 | `cellscope-scanner` | M2 (skeleton) / M6 | Scan planning from band × device capabilities, device coordination, worker threads, observation aggregation, command/state/event model, structured results. | Depend on a specific backend or UI framework. |
@@ -64,12 +64,14 @@ driver out of default builds, and let frontends depend on the scanner alone.
   benefit.
 - GSM layers (`phy`, `coding`, `l2`, `rr`) are **modules** of one crate:
   they are used together and need no separate dependency rules.
-- Crates are created in the milestone that gives them real content. M0 has
-  four crates; empty placeholder crates were deliberately not created.
+- Crates are created in the milestone that gives them real content. Empty
+  placeholder crates are deliberately not created.
 
 ## Key properties
 
-- **Hardware-independent core.** `cargo test --workspace` builds no driver.
+- **Hardware-independent core.** Plain `cargo build` and `cargo test` build no
+  driver. With `--workspace` (as in CI) the RTL-SDR backend is compiled too,
+  but it is pure Rust: no command needs a native library or a device.
   Everything up to and including BCCH decoding is testable from files.
 - **Frontend independence.** The scanner exposes commands, a state snapshot
   and an event stream as plain Rust types with optional serde. See

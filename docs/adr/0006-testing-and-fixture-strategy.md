@@ -1,8 +1,7 @@
 # 0006 — Testing and fixture strategy
 
-- Status: Accepted. SigMF as the recording format is Proposed until M1
-  implements a reader.
-- Date: 2026-12-21
+- Status: Accepted. SigMF adopted in M1 (`cellscope_sdr::sigmf`).
+- Date: 2026-12-21, SigMF part 2026-12-22
 
 ## Decision
 
@@ -26,8 +25,10 @@
 Open, documented (v1.2.6), supports `cu8` and `cf32_le`, carries centre
 frequency per capture segment and annotations, and is readable by other tools
 (GNU Radio, inspectrum, SigMF Python). The `sigmf` crate (0.1.1) is read-only
-and pre-1.0, so M1 starts with a small in-tree reader/writer of the fields we
-need (serde_json) and may switch later.
+and pre-1.0, so M1 implements a small in-tree reader/writer of the fields we
+need (serde_json). It rejects recordings that use features it does not
+support, instead of misreading them. Lost samples become new capture segments
+with `core:global_index`, the mechanism SigMF provides for this.
 
 ## Alternatives
 

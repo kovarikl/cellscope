@@ -5,8 +5,8 @@ content; do not append a log. Last updated: 2026-12-22 (M2).
 
 ## Current milestone
 
-**M2 — RF observation: implemented; one criterion waits for the owner**, on
-branch `m2-rf-observation` (not pushed). M3 must not start until the owner
+**M2 — RF observation: all criteria met, pending owner review**, on branch
+`m2-rf-observation` (not pushed). M3 must not start until the owner
 gives the go-ahead.
 
 | M2 acceptance criterion | Status | Evidence |
@@ -14,9 +14,11 @@ gives the go-ahead.
 | Multi-tone and GMSK-like inputs detected at the right ARFCN, power error within a derived tolerance | met | `cellscope-scanner/tests/survey.rs`: five standard errors, computed from noise, bandwidth and dwell |
 | Hop plan covers E-GSM 900 with no gaps | met | 18 hops; also checked for all nine bands at five sample rates |
 | DC spike and band edges handled | met | `survey.rs` (offset on and off a carrier, first and last channel); seen on the V4 |
-| Candidates on a real recording match independently identified carriers (owner-verified) | **owner check open** | all 12 carriers of GSM-CARRIERS-1 (numpy) are found; the owner has not confirmed them with a second program |
+| Candidates on a real recording match independently identified carriers (owner-verified) | met, see note | all 12 carriers of GSM-CARRIERS-1 (numpy) are found; the owner saw the four strongest in SDR++ |
 
-To confirm with SDR++: 930.0, 940.2, 948.6 and 949.2 MHz are the strongest.
+Note: the owner checked 930.0, 940.2, 948.6 and 949.2 MHz, with the same
+receiver ([validation.md](../testing/validation.md)). The other eight carriers
+rest on the numpy analysis. No cell has been identified yet.
 
 ## Completed
 
@@ -95,6 +97,5 @@ Context and a ready-to-use prompt: [handoff-m3.md](handoff-m3.md).
 
 ## Decisions requiring owner approval
 
-1. Confirm the strongest carriers with SDR++ (last M2 criterion).
-2. Push the branch and open the M2 pull request.
-3. Go-ahead for M3.
+1. Push the branch and open the M2 pull request.
+2. Go-ahead for M3.

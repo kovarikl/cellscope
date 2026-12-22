@@ -40,7 +40,7 @@ can confirm ARFCN 26, 68 and 80 with SDR++.
 | Check | Result |
 |---|---|
 | `scripts/check.sh` | pass — 64 tests (core 7, sdr 39, rtlsdr 8, gsm 7, cli 3) |
-| Hardware tests on the V4 | pass, except the unplug test, which was not run |
+| Hardware tests on the V4 | pass, except the unplug test: failed when the owner ran it, fixed since, retest pending |
 | Mutation checks | zero offset 128 instead of 127.5 → conversion tests fail; stale first transfer kept → restart test fails (both reverted) |
 | GitHub Actions CI | last run on M0 (`ab4741f`); **M1 has not run in CI** |
 | Linux | M1 not built or tested there |
@@ -66,8 +66,9 @@ None.
 
 ## Unverified assumptions
 
-- Disconnecting the receiver while streaming yields `DeviceLost`: implemented
-  and tested with a mock, not on hardware.
+- Disconnecting the receiver while streaming yields `DeviceLost`. The owner's
+  unplug test failed on 2026-12-22 (reported as `Backend`); a fix is in place
+  but has not been retested by unplugging.
 - The backend works on Linux.
 - GMSK BT = 0.3 (TS 45.004 §2.4): text extraction garbled; confirm on the
   PDF page before M3 relies on it.

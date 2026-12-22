@@ -144,19 +144,27 @@ impl RtlSdrSource {
     }
 
     /// Classifies a device failure and remembers a loss.
+    ///
+    /// The error kind alone is not enough: on macOS, unplugging the receiver
+    /// ends the stream with "not responding" (0xe00002ed), which the driver
+    /// reports as an unknown error. So unless the kind is clear, the device
+    /// is probed with a harmless request. If that fails as well, it is gone.
     fn failed(&mut self, error: RtlsdrError) -> SourceError {
+        let disconnected = matches!(
+            &error,
+            RtlsdrError::Usb(e) if matches!(
+                e.kind(),
+                UsbErrorKind::Disconnected | UsbErrorKind::NotFound
+            )
+        );
+        let unresponsive =
+            || matches!(&self.state, State::Stopped(device) if device.reset_buffer().is_err());
         let why = error.to_string();
-        match error {
-            RtlsdrError::Usb(e)
-                if matches!(
-                    e.kind(),
-                    UsbErrorKind::Disconnected | UsbErrorKind::NotFound
-                ) =>
-            {
-                self.state = State::Lost(why.clone());
-                SourceError::DeviceLost(why)
-            }
-            _ => SourceError::Backend(why),
+        if disconnected || unresponsive() {
+            self.state = State::Lost(why.clone());
+            SourceError::DeviceLost(why)
+        } else {
+            SourceError::Backend(why)
         }
     }
 

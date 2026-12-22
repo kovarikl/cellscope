@@ -85,7 +85,7 @@ owner's machine; antenna type and location not recorded.
 | Stream start | The first 1624 samples of a stream were stale (from before the start). The backend now discards the first transfer; 24 restarts at 0.25, 1 and 2.4 MS/s are then clean |
 | Retune (stop, configure, start, first samples) | 209 to 234 ms, median 212 ms (20 hops; 225 ms median in an earlier run) |
 | Zero level | mean code 127.4 for I and Q |
-| Disconnect while streaming | **not tested**, needs a person |
+| Disconnect while streaming | Owner-run: the stream ends promptly with USB error 0xe00002ed (macOS "not responding"), which was wrongly reported as `Backend`. The backend now probes the device after such errors; **the fix has not been retested by unplugging** |
 
 **Tuning accuracy.** 2 s captures at 2.4 MS/s from 936 to 958 MHz every 2 MHz,
 gain 40.2 dB, analysed outside Cellscope with SigMF Python 1.16.1 and numpy.
@@ -116,4 +116,4 @@ tested for 60 s without loss.
 
 ### Still open
 
-Linux; disconnect; runs longer than 60 s; other receivers; HF and VHF inputs.
+Linux; retest of the disconnect; runs longer than 60 s; other receivers; HF and VHF inputs.

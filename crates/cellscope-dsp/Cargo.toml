@@ -1,0 +1,23 @@
+[package]
+name = "cellscope-dsp"
+description = "Generic signal processing on complex baseband buffers for Cellscope: power spectra, frequency shifting, filtering and decimation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+num-complex.workspace = true
+rustfft.workspace = true
+
+[dev-dependencies]
+divan.workspace = true
+
+[[bench]]
+name = "dsp"
+harness = false
+
+[lints]
+workspace = true

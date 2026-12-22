@@ -31,6 +31,10 @@ allow-wildcard-paths = true
 deny = [
     # Hardware abstraction: never used by DSP or GSM protocol code.
     { crate = "cellscope-sdr", wrappers = ["cellscope-scanner", "cellscope-cli", "cellscope-rtlsdr"] },
+    # Signal processing: knows no protocol, device or frontend.
+    { crate = "cellscope-dsp", wrappers = ["cellscope-gsm", "cellscope-scanner"] },
+    # Scan orchestration: consumed by frontends only.
+    { crate = "cellscope-scanner", wrappers = ["cellscope-cli"] },
     # GSM implementation: consumed by the scanner and, for band/ARFCN
     # vocabulary only, by frontends.
     { crate = "cellscope-gsm", wrappers = ["cellscope-scanner", "cellscope-cli"] },
@@ -39,7 +43,8 @@ deny = [
     { crate = "cellscope-rtlsdr", wrappers = ["cellscope-cli"] },
     { crate = "rtl-sdr-rs", wrappers = ["cellscope-rtlsdr"] },
     # Frontend-only crates must never leak into library crates.
-    { crate = "clap", wrappers = ["cellscope-cli"] },
+    # (divan, a dev-dependency for benchmarks, parses its own arguments.)
+    { crate = "clap", wrappers = ["cellscope-cli", "divan"] },
     { crate = "tracing-subscriber", wrappers = ["cellscope-cli"] },
 ]
 

@@ -108,6 +108,7 @@ scripts/check.sh     # runs all of the following
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo clippy -p cellscope-rtlsdr --all-targets --features hardware-tests --locked -- -D warnings
+cargo clippy -p cellscope-cli --all-targets --features rtlsdr --locked -- -D warnings
 cargo test --workspace --all-targets --locked
 cargo test --workspace --doc --locked
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked

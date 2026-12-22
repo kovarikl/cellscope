@@ -9,6 +9,7 @@
 //!
 //! - [`band`]: frequency bands and the fixed ARFCN designation of
 //!   TS 45.005 §2 Table 2-2.
+//! - [`modulation`]: what the spectrum of a modulated carrier looks like.
 //!
 //! Planned modules, added in their milestones (`docs/development/roadmap.md`):
 //! `phy` (bursts, GMSK, synchronisation — M3), `coding` (convolutional code,
@@ -17,5 +18,6 @@
 //! crate: it consumes sample buffers, not devices.
 
 pub mod band;
+pub mod modulation;
 
 pub use band::{Arfcn, Band, CHANNEL_SPACING_HZ};

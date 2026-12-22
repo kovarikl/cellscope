@@ -36,6 +36,8 @@ pub(crate) struct GsmBandSource {
     capabilities: SourceCapabilities,
     carriers: Vec<GmskCarrier>,
     dc: Sample,
+    /// Gain of carriers up to 0.8 sample rates off, or 0 for ideal filters.
+    alias_gain: f64,
     pulse: PhasePulse,
     active: Vec<Modulator>,
 }
@@ -48,6 +50,7 @@ impl GsmBandSource {
             inner,
             carriers,
             dc: Sample::default(),
+            alias_gain: 0.0,
             pulse: PhasePulse::new(),
             active: Vec::new(),
         }
@@ -56,6 +59,13 @@ impl GsmBandSource {
     /// Adds a DC offset, like that of a real receiver.
     pub(crate) fn with_dc(mut self, dc: Sample) -> Self {
         self.dc = dc;
+        self
+    }
+
+    /// Lets carriers from just outside the band fold into it, attenuated by
+    /// this much, like the filter of a real receiver.
+    pub(crate) fn with_aliases(mut self, rejection_db: f64) -> Self {
+        self.alias_gain = 10.0_f64.powf(-rejection_db / 10.0);
         self
     }
 
@@ -80,11 +90,20 @@ impl IqSource for GsmBandSource {
             .filter_map(|c| {
                 let offset_hz = c.frequency.offset_from(config.center_frequency)? as f64;
                 // Practically the whole spectrum lies inside the received band
-                // (41 dB down 250 kHz from the carrier): no aliasing.
-                (offset_hz.abs() + 250_000.0 < rate_hz / 2.0).then_some(Modulator {
+                // (41 dB down 250 kHz from the carrier): no partial aliasing.
+                let edge_hz = rate_hz / 2.0;
+                let gain = if offset_hz.abs() + 250_000.0 < edge_hz {
+                    1.0
+                } else if (edge_hz..0.8 * rate_hz).contains(&offset_hz.abs()) {
+                    self.alias_gain
+                } else {
+                    0.0
+                };
+                // Sampling folds an offset beyond the band by itself.
+                (gain > 0.0).then_some(Modulator {
                     offset_norm: offset_hz / rate_hz,
                     symbols_per_sample: SYMBOL_RATE_HZ / rate_hz,
-                    amplitude: c.power.sqrt(),
+                    amplitude: (c.power * gain).sqrt(),
                     seed: c.seed,
                     symbol: 0,
                     turns: 0,

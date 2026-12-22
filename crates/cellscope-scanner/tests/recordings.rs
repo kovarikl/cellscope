@@ -18,8 +18,9 @@ use cellscope_sdr::sigmf::SigMfSource;
 
 /// Vector set GSM-CARRIERS-1 (docs/testing/validation.md): carriers identified
 /// by their frequency correction bursts with
-/// `scripts/find-fcch-carriers.py`, at least 2.5 dB above the floor there.
-const BROADCAST_CARRIERS: [u16; 13] = [977, 987, 992, 996, 999, 1004, 1006, 24, 26, 29, 37, 68, 71];
+/// `scripts/find-fcch-carriers.py`, at least 2.5 dB above the floor, and seen
+/// again at another sample rate, which rules out aliases.
+const BROADCAST_CARRIERS: [u16; 12] = [977, 987, 992, 999, 1004, 1006, 24, 26, 29, 37, 68, 71];
 /// 951.0 MHz shows the bursts of ARFCN 68 as an alias, below a wideband signal.
 const ALIAS: u16 = 80;
 

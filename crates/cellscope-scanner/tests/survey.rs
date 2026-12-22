@@ -231,6 +231,25 @@ fn dc_offset_is_not_a_carrier_and_does_not_hide_one() {
 }
 
 #[test]
+fn aliases_of_strong_carriers_are_not_candidates() {
+    // (carrier, where it appears). As observed on the V4, 948.6 MHz (68) lies
+    // 1.5 MHz below the hop at 950.1 MHz and folds onto 951.0 MHz (80). The
+    // mirrored case: 935.6 MHz (3) lies 1.5 MHz above the hop at 934.1 MHz and
+    // folds onto 933.2 MHz (1015).
+    for (carrier, image) in [(68, 80), (3, 1015)] {
+        let mut source = GsmBandSource::new(scene(vec![], -70.0), carriers(&[(carrier, -25.0)]))
+            .with_aliases(30.0);
+        let survey = run(&mut source);
+        // It is there: 15 dB above the noise, less 1.1 dB outside 120 kHz,
+        // plus the noise itself (0.2 dB). Averaging noise: 0.3 dB.
+        let above_noise_db = db(level(&survey, image).power / power(-70.0));
+        assert!((above_noise_db - 14.0).abs() < 0.4, "{above_noise_db}");
+        // And it is recognised.
+        assert_eq!(found(&survey), [(carrier, Shape::Carrier)]);
+    }
+}
+
+#[test]
 fn an_offset_receiver_still_finds_the_right_channel() {
     // +-3.4 kHz is the V4's worst case at 950 MHz (hardware.md).
     for offset_hz in [-3400, 3400] {

@@ -23,9 +23,11 @@ flowchart LR
     rtlsdr --> core
 ```
 
-Today (M1) `core`, `sdr`, `gsm`, `rtlsdr` and `cli` exist; the edges in use
-are `cli → gsm`, `cli → core`, `gsm → core`, `sdr → core`, `rtlsdr → sdr`,
-`rtlsdr → core`. The CLI uses the backend from M7.
+All crates exist since M2. Not in use yet: `gsm → dsp` (M3) and `dsp → core`.
+The `cellscope` binary uses the scanner and the backend from M7. Until then only
+its `survey` example does: the scanner is a dev-dependency, and the backend is
+an optional one behind the feature `rtlsdr`, so default builds contain no
+driver.
 
 ## Rules and their reasons
 
@@ -47,13 +49,14 @@ depend directly on a given crate. Verified on 2026-12-21: adding
 `cellscope-gsm` as a dependency of `cellscope-sdr` makes `cargo deny check
 bans` fail with `crate 'cellscope-gsm = 0.0.0' is explicitly banned`.
 
-When a planned crate is created, add its `wrappers` entry in the same change.
-`unused-wrapper` warnings for crates that do not exist yet are expected.
+When a crate is added, add its `wrappers` entry in the same change. An
+`unmatched wrapper` warning for an allowed edge that is not in use is expected.
 
 ## Third-party dependencies
 
-Current (M1): `clap`, `tracing`, `tracing-subscriber` in `cellscope-cli`;
-`num-complex`, `serde`, `serde_json`, `sha2` in `cellscope-sdr`; `rtl-sdr-rs`
+Current (M2): `clap`, `tracing`, `tracing-subscriber` in `cellscope-cli`;
+`num-complex`, `serde`, `serde_json`, `sha2` in `cellscope-sdr`; `num-complex` and `rustfft` in
+`cellscope-dsp`; `rtl-sdr-rs`
 in `cellscope-rtlsdr` only (enforced by a `wrappers` entry). `tracing` will be
 allowed in libraries for diagnostics.
 Planned additions and their evaluation are in

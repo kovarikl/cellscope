@@ -1,6 +1,6 @@
 # DSP guidelines
 
-Applies to `cellscope-dsp` (M2+) and `cellscope-gsm::phy` (M3+). The
+Applies to `cellscope-dsp` and `cellscope-gsm::phy` (M3+). The
 `dsp-review` skill checks code against this list.
 
 ## Representation
@@ -9,9 +9,7 @@ Applies to `cellscope-dsp` (M2+) and `cellscope-gsm::phy` (M3+). The
   Full-scale is ±1.0 after conversion. Document if a function assumes a
   different scale.
 - Conversion from `cu8`: `(x - c) / s` per component with offset `c` and
-  scale `s` documented in one place. Whether `c` = 127.5 or 127.4/128 (as
-  various tools use) is an M1 open question; pick one, test it, and record
-  why.
+  scale `s` documented in one place, `cellscope_sdr::sample` (both 127.5).
 - Accumulate in `f64` where sums run over many samples (power averaging,
   long correlations); store in `f32`.
 - Frequencies: integer Hz (`Frequency`) at API boundaries; `f64` Hz or

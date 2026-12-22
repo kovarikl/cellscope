@@ -45,9 +45,9 @@ flowchart TB
 | `cellscope-core` | exists | Small value types shared by ≥ 2 crates: `Frequency`, `FrequencyRange`; later measurement units, sample-clock timestamps, cell observation record. | Hold GSM-, device- or UI-specific logic; become a utility drawer; have third-party deps (serde behind a feature is the planned exception). |
 | `cellscope-sdr` | exists | The IQ input model: sample formats, tuning/gain/sample-rate capabilities, the `IqSource` trait, recorded (SigMF) and synthetic sources, SigMF writer, conformance suite. | Contain FFI or a device driver; know about GSM. |
 | `cellscope-rtlsdr` | exists | RTL-SDR backend implementing `IqSource`, device enumeration, capability reporting for V4 (R828D), cancellation-safe reads. Isolates the driver choice (ADR 0009). | Be a default workspace member; leak its types past its API. |
-| `cellscope-dsp` | M2 | Generic DSP on `Complex<f32>` buffers: windowed FFT/PSD, frequency shifting, FIR filtering, decimation/resampling, power measurement. No protocol knowledge. | Depend on `cellscope-gsm` or `cellscope-sdr`. |
+| `cellscope-dsp` | exists | Generic DSP on `Complex<f32>` buffers: windowed FFT/PSD, frequency shifting, FIR filtering, decimation/resampling, power measurement. No protocol knowledge. | Depend on `cellscope-gsm` or `cellscope-sdr`. |
 | `cellscope-gsm` | exists | All GSM-specific processing: band/ARFCN tables (done), burst models, GMSK demodulation, FCCH/SCH sync, channel decoding, LAPDm, System Information parsing. | Depend on SDR crates; decode non-broadcast content. |
-| `cellscope-scanner` | M2 (skeleton) / M6 | Scan planning from band × device capabilities, device coordination, worker threads, observation aggregation, command/state/event model, structured results. | Depend on a specific backend or UI framework. |
+| `cellscope-scanner` | exists: planning, survey, detection; rest M6 | Scan planning from band × device capabilities, device coordination, worker threads, observation aggregation, command/state/event model, structured results. | Depend on a specific backend or UI framework. |
 | `cellscope-cli` | exists | Argument parsing, logging setup, output formatting (table/JSON/CSV), process lifecycle, choosing and constructing the backend. | Contain DSP, protocol or scan logic. |
 
 ### Why these crate boundaries (and not more)

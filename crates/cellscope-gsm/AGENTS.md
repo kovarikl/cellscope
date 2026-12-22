@@ -23,11 +23,10 @@ LAPDm framing of broadcast blocks, and parsing of System Information messages.
 - **Cite the clause.** Each module doc names its specs; each constant or
   table cites spec, version (V19.0.0 unless the register says otherwise) and
   clause. Add the requirement to `docs/standards/traceability.md`.
-- **No hardware types.** Inputs are sample slices (`&[Complex<f32>]`, from
-  M3) or bit/soft-bit buffers with explicit sample rate and timing context.
+- **No hardware types.** Inputs are sample slices (`&[Complex<f32>]`) or bit/soft-bit buffers with explicit sample rate and timing context.
   Never depend on `cellscope-sdr` or a backend.
-- **Layered modules, private internals.** Planned: `band` (done), `phy`,
-  `coding`, `l2`, `rr`. Expose results (decoded blocks, parsed messages),
+- **Layered modules, private internals.** `band`, `phy`, `coding`, `rr`,
+  `frame`, `sync` exist; `l2` is planned. Expose results (decoded blocks, parsed messages),
   not intermediate machinery, unless a test or the scanner needs it.
 - **Malformed input is normal.** Parsers return typed errors for truncated
   or inconsistent messages; they never panic or index out of bounds.

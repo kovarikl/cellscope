@@ -10,14 +10,27 @@
 //! - [`band`]: frequency bands and the fixed ARFCN designation of
 //!   TS 45.005 §2 Table 2-2.
 //! - [`modulation`]: what the spectrum of a modulated carrier looks like.
+//! - [`phy`]: channel selection, frequency correction and synchronisation
+//!   bursts.
+//! - [`coding`]: channel decoding, so far of the synchronisation channel.
+//! - [`rr`]: broadcast messages, so far the synchronisation channel
+//!   information.
+//! - [`frame`]: TDMA frame numbers.
+//! - [`sync`]: all of the above in one step, from baseband samples to the
+//!   identity code and frame number of a cell.
 //!
-//! Planned modules, added in their milestones (`docs/development/roadmap.md`):
-//! `phy` (bursts, GMSK, synchronisation — M3), `coding` (convolutional code,
-//! Fire code, interleaving — M4), `l2` (LAPDm Bbis frames — M5) and `rr`
-//! (System Information parsing — M5). This crate does not depend on any SDR
-//! crate: it consumes sample buffers, not devices.
+//! Planned, added in their milestones (`docs/development/roadmap.md`): BCCH
+//! reception (M4), `l2` (LAPDm Bbis frames, M5) and System Information in `rr`
+//! (M5). This crate does not depend on any SDR crate: it consumes sample
+//! buffers, not devices.
 
 pub mod band;
+pub mod coding;
+pub mod frame;
 pub mod modulation;
+pub mod phy;
+pub mod rr;
+pub mod sync;
 
 pub use band::{Arfcn, Band, CHANNEL_SPACING_HZ};
+pub use frame::FrameNumber;

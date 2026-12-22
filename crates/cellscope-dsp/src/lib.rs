@@ -8,6 +8,7 @@
 //!   [`Spectrum`]).
 //! - [`shift`]: frequency shifting ([`FrequencyShifter`]).
 //! - [`fir`]: low-pass design, filtering and decimation ([`FirDecimator`]).
+//! - [`resample`]: conversion between arbitrary rates ([`Resampler`]).
 //!
 //! Frequencies are `f64` hertz (`*_hz`) or cycles per sample (`*_norm`).
 //! Powers are linear mean squares (`*_power`), so a complex tone of magnitude
@@ -15,15 +16,18 @@
 //!
 //! Stateful blocks give the same output however a stream is split into
 //! buffers. After lost samples, tell them ([`SpectrumEstimator::gap`],
-//! [`FirDecimator::reset`]).
+//! [`FirDecimator::reset`],
+//! [`Resampler::reset`]).
 
 use core::fmt;
 
 pub mod fir;
+pub mod resample;
 pub mod shift;
 pub mod spectrum;
 
 pub use fir::FirDecimator;
+pub use resample::Resampler;
 pub use shift::FrequencyShifter;
 pub use spectrum::{Spectrum, SpectrumEstimator, Window};
 

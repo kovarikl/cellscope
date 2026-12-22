@@ -18,6 +18,7 @@ when implemented), **Accepted**, **Open** (needs an owner decision),
 | [0007](0007-concurrency-and-data-flow.md) | Concurrency and data flow | Accepted |
 | [0008](0008-license-selection.md) | Project license: MIT | Accepted |
 | [0009](0009-rtl-sdr-driver.md) | RTL-SDR driver approach | Accepted |
+| [0010](0010-resampling.md) | Resampling to the GSM symbol rate | Accepted |
 
 Template:
 

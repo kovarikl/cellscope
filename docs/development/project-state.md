@@ -43,7 +43,7 @@ decision, 2026-12-22; the repository is public).
 | Opt-in tests on recordings | pass: 12 carriers detected, 9 pairs of recording and carrier decoded as by numpy |
 | gr-gsm with Osmocom's SCH decoder, 37 pairs of recording and carrier | 15 agree in BSIC and frame numbers, 0 differ, 22 without a result from gr-gsm |
 | Mutation checks | 11 deliberate defects; 10 found at once, the 11th (a wrong training bit) after adding a test |
-| GitHub Actions CI, Linux | runs on the pull request; see its checks |
+| GitHub Actions CI | pass on Linux and macOS for commit `556f54a`. Pull requests now run on Linux only; macOS runs on `main` |
 | Live reception | not tried in M3; recordings only |
 
 ## Work in progress

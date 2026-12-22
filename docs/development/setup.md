@@ -65,7 +65,7 @@ lints inside `#[test]` functions.
 |---|---|
 | macOS 27 (arm64) | M0 validation run locally (2026-12-21): all checks pass. No hardware tested. |
 | Linux (Ubuntu, CI) | CI (`ubuntu-latest`) passes since 2026-12-22. No hardware tested. Intended primary hardware platform. |
-| macOS (CI) | CI (`macos-latest`) passes since 2026-12-22. |
+| macOS (CI) | CI (`macos-latest`) passes since 2026-12-22. Runs on pushes to `main` and by hand, not on pull requests. |
 | Windows | Not tested. The hardware-independent crates use only `std`, so they are expected to build; no claim is made. |
 
 ## Editor

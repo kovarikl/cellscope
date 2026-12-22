@@ -6,7 +6,7 @@ content; do not append a log. Last updated: 2026-12-22 (M2).
 ## Current milestone
 
 **M2 — RF observation: all criteria met, pending owner review**, on branch
-`m2-rf-observation` (not pushed). M3 must not start until the owner
+`m2-rf-observation` (pull request 2). M3 must not start until the owner
 gives the go-ahead.
 
 | M2 acceptance criterion | Status | Evidence |
@@ -42,8 +42,8 @@ rest on the numpy analysis. No cell has been identified yet.
 | Channel levels against numpy, same samples | within ±0.05 dB |
 | Live survey of E-GSM 900 on the V4 | three runs, 6.6 to 6.8 s, no breaks |
 | Mutation checks | 8 deliberate defects; 7 found at once, the 8th (alias direction) after adding a test |
-| GitHub Actions CI | not run for M2 (branch not pushed) |
-| Linux | M2 not built or tested there |
+| GitHub Actions CI | runs on pull request 2, which has the current result. The first run failed on macOS only: a test allowed 50 ms for a late wake-up. Fixed in the test |
+| Linux | M2 builds and its tests pass in CI; not run with a receiver |
 
 ## Work in progress
 
@@ -97,5 +97,5 @@ Context and a ready-to-use prompt: [handoff-m3.md](handoff-m3.md).
 
 ## Decisions requiring owner approval
 
-1. Push the branch and open the M2 pull request.
+1. Review and merge the M2 pull request.
 2. Go-ahead for M3.

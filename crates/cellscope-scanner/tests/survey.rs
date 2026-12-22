@@ -280,14 +280,17 @@ fn snapshots_cover_the_usable_band() {
     assert!((offset_hz + 100_000.0).abs() < 80_000.0, "{offset_hz}");
 }
 
-/// Surveys the first hop of the mock's fixed frequency.
-fn measure_mock(script: Vec<MockStep>) -> (MockSource, Result<(u64, u32), SurveyError>) {
+/// Surveys the first hop of the mock's fixed frequency. One stall of the mock
+/// lasts for the longest read, 250 ms, or longer on a busy machine.
+fn measure_mock(
+    script: Vec<MockStep>,
+    stall_timeout: Duration,
+) -> (MockSource, Result<(u64, u32), SurveyError>) {
     let mut source = MockSource::new(Frequency::from_hz(935_500_000), script);
     let config = SurveyConfig {
         sample_rate_hz: MockSource::SAMPLE_RATE_HZ,
         dwell: Duration::from_millis(10),
-        // One stall of the mock lasts for the longest read, 250 ms.
-        stall_timeout: Duration::from_millis(300),
+        stall_timeout,
         ..SurveyConfig::default()
     };
     let plan = SurveyPlan::new(BAND, source.capabilities(), config.sample_rate_hz).unwrap();
@@ -300,23 +303,30 @@ fn measure_mock(script: Vec<MockStep>) -> (MockSource, Result<(u64, u32), Survey
 #[test]
 fn losses_and_short_stalls_are_tolerated() {
     use MockStep::{Lose, LoseUnknown, Samples, Stall};
-    let (_, result) = measure_mock(vec![
-        Samples(3000),
-        Lose(500),
-        Samples(3000),
-        Stall,
-        LoseUnknown,
-        Samples(100_000),
-    ]);
+    // Far above one stall, so that a late wake-up does not look like a failure.
+    let patient = Duration::from_secs(30);
+    let (_, result) = measure_mock(
+        vec![
+            Samples(3000),
+            Lose(500),
+            Samples(3000),
+            Stall,
+            LoseUnknown,
+            Samples(100_000),
+        ],
+        patient,
+    );
     assert_eq!(result.unwrap(), (10_000, 2));
     // A finite source may deliver less than the dwell time.
-    let (_, result) = measure_mock(vec![Samples(5000)]);
+    let (_, result) = measure_mock(vec![Samples(5000)], patient);
     assert_eq!(result.unwrap(), (5000, 0));
 }
 
 #[test]
 fn failures_are_reported_and_stop_the_source() {
     use MockStep::{Disconnect, Lose, Samples, Stall};
+    // Below two stalls; a late wake-up only makes them longer.
+    let impatient = Duration::from_millis(300);
     // Stopped: configuring again is allowed only then.
     let restartable = |source: &mut MockSource| {
         let config = cellscope_sdr::StreamConfig::new(
@@ -325,19 +335,19 @@ fn failures_are_reported_and_stop_the_source() {
         );
         source.configure(&config).is_ok()
     };
-    let (mut source, result) = measure_mock(vec![Samples(3000), Stall, Stall]);
+    let (mut source, result) = measure_mock(vec![Samples(3000), Stall, Stall], impatient);
     assert!(matches!(result, Err(SurveyError::Stalled)), "{result:?}");
     assert!(restartable(&mut source));
 
     // Enough samples, but no 2048 in a row.
-    let (mut source, result) = measure_mock(vec![Samples(2000), Lose(1), Samples(2000)]);
+    let (mut source, result) = measure_mock(vec![Samples(2000), Lose(1), Samples(2000)], impatient);
     assert!(
         matches!(result, Err(SurveyError::TooShort(_))),
         "{result:?}"
     );
     assert!(restartable(&mut source));
 
-    let (_, result) = measure_mock(vec![Samples(3000), Disconnect]);
+    let (_, result) = measure_mock(vec![Samples(3000), Disconnect], impatient);
     assert!(matches!(
         result,
         Err(SurveyError::Source(SourceError::DeviceLost(_)))

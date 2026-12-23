@@ -39,7 +39,7 @@ Data from crates.io on 2026-12-21 and 2026-12-22.
 | csv | 1.4.0 | Unlicense/MIT | CSV export (M7) | Mature. Unlicense would need adding to the allow-list, or choose the MIT side (deny handles OR). **Planned, CLI only.** |
 | crossbeam-channel | 0.5.17 | MIT OR Apache-2.0 | event/IQ queues if std mpsc is insufficient | **Fallback only**; std channels chosen in M1 (ADR 0007). |
 | rand + rand_chacha | 0.10.5 / 0.10.1 | MIT OR Apache-2.0 | Seeded randomness in tests (M2/M3) | Only if needed: the synthetic source uses an in-tree SplitMix64 (a few lines, sequence fixed for good, checked against published values). |
-| proptest | 1.12.0 | MIT OR Apache-2.0 | Property/fuzz-style tests of parsers (M5) | dev-dependency; MSRV 1.88. **Planned.** |
+| proptest | 1.12.0 | MIT OR Apache-2.0 | Property tests of parsers | Not needed in M5: messages have 22 octets, so loops over all octet values and seeded random messages do the same without a dependency. |
 | thiserror | 2.0.21 | MIT OR Apache-2.0 | Error enums | Not needed yet: M0 errors are hand-written. Adopt only if error boilerplate grows. |
 
 ## Rejected

@@ -1,6 +1,6 @@
 [package]
 name = "cellscope-gsm"
-description = "Native Rust GSM receive-side implementation for Cellscope: channel definitions, physical layer, synchronisation and broadcast channel decoding now, protocol parsing later."
+description = "Native Rust GSM receive-side implementation for Cellscope: channel definitions, physical layer, synchronisation, broadcast channel decoding and System Information."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

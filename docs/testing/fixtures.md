@@ -114,6 +114,8 @@ In `fixtures/local/`, `cu8`, 2.4 MS/s, gain 40.2 dB, RTL-SDR Blog V4:
 - `live/m3-live-*`: 2 s each, 2026-12-23, the 18 hops of the E-GSM band.
 - `sch-expected.txt`, `bcch-expected.txt`: results of independent decoders for
   the opt-in tests (GSM-SCH-REC-1, GSM-BCCH-REC-1). They identify cells.
+- `si-expected-recorded.txt`, `si-expected-invented.txt`: messages with the fields
+  that Wireshark decodes (GSM-SI-REC-1). The first identifies cells.
 
 ## Golden vectors
 

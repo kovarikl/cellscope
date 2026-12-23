@@ -26,8 +26,8 @@ LAPDm framing of broadcast blocks, and parsing of System Information messages.
 - **No hardware types.** Inputs are sample slices (`&[Complex<f32>]`) or bit/soft-bit buffers with explicit sample rate and timing context.
   Never depend on `cellscope-sdr` or a backend.
 - **Layered modules, private internals.** `band`, `phy`, `coding`, `rr`,
-  `frame`, `sync`, `bcch` exist; `l2` is planned. Expose results (decoded blocks, parsed messages),
-  not intermediate machinery, unless a test or the scanner needs it.
+  `frame`, `sync`, `bcch`, `l2` exist. Expose results (decoded blocks, parsed
+  messages), not intermediate machinery, unless a test or the scanner needs it.
 - **Malformed input is normal.** Parsers return typed errors for truncated
   or inconsistent messages; they never panic or index out of bounds.
 - **Bit order.** TS 44.018 and TS 45.003 use different bit-numbering

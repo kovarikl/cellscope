@@ -126,7 +126,7 @@ flowchart LR
 
 - **Objective:** turn BCCH payloads into cell information.
 - **Dependencies:** M4.
-- **Deliverables:** `gsm::l2` (Bbis framing, length indicator) and `gsm::rr`
+- **Deliverables:** `gsm::l2` (Bbis framing, L2 pseudo length) and `gsm::rr`
   (SI 1, 2, 2bis, 2ter, 3, 4; recognise others by type), LAI/CI decoding
   (TS 24.008), neighbour lists and frequency list decoding, cell selection
   parameters.

@@ -9,7 +9,7 @@
 //! - [`frequency`]: [`Frequency`] (integer hertz) and [`FrequencyRange`].
 //!
 //! Planned (see `docs/architecture/overview.md`): the cell observation
-//! record (M5).
+//! record (M6).
 //! A type belongs here only if at least two crates need it; anything specific
 //! to GSM lives in `cellscope-gsm`, anything specific to IQ sources lives in
 //! `cellscope-sdr`.

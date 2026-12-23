@@ -16,6 +16,7 @@ pub mod burst;
 mod channel;
 mod equaliser;
 pub mod fcch;
+pub(crate) mod normal;
 pub mod sch;
 
 pub use channel::ChannelSelector;

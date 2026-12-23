@@ -25,6 +25,7 @@
 //! buffers, not devices.
 
 pub mod band;
+pub mod bcch;
 pub mod coding;
 pub mod frame;
 pub mod modulation;

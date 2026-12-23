@@ -6,6 +6,8 @@
 
 use core::fmt;
 
+use super::convolutional;
+
 /// Coded bits per block, e(0) to e(77).
 pub const CODED_BITS: usize = 78;
 
@@ -17,14 +19,6 @@ const PARITY_BITS: usize = 10;
 
 /// Information and parity bits.
 const BLOCK_BITS: usize = INFORMATION_BITS + PARITY_BITS;
-
-/// States of the encoder: the last four bits, u(k-1) in bit 0.
-const STATES: usize = 16;
-
-/// G0 = 1 + D^3 + D^4 as a mask over u(k) (bit 0) to u(k-4) (bit 4).
-const G0: usize = 0b11001;
-/// G1 = 1 + D + D^3 + D^4.
-const G1: usize = 0b11011;
 
 /// Parity generator D^10 + D^8 + D^6 + D^5 + D^4 + D^2 + 1.
 const PARITY_GENERATOR: u16 = 0b101_0111_0101;
@@ -68,32 +62,10 @@ pub fn decode(coded: &[f32; CODED_BITS]) -> Result<u32, ParityError> {
 
 /// Viterbi decoding. Returns u(k) in bit k, without the tail.
 fn most_likely_block(coded: &[f32; CODED_BITS]) -> u64 {
-    // Best metric per state, and the path to it. The encoder starts with
-    // zeros (u(k) = 0 for k < 0).
-    let mut paths = [(f64::NEG_INFINITY, 0_u64); STATES];
-    paths[0].0 = 0.0;
-    for (k, pair) in coded.as_chunks::<2>().0.iter().enumerate() {
-        let mut next = [(f64::NEG_INFINITY, 0); STATES];
-        // The tail bits are zero.
-        let inputs = if k < BLOCK_BITS { 0..2 } else { 0..1 };
-        for (state, &(metric, path)) in paths.iter().enumerate() {
-            for input in inputs.clone() {
-                let window = state << 1 | input;
-                let agree = |generator: usize, soft: f32| {
-                    let one = (window & generator).count_ones() % 2 == 1;
-                    f64::from(if one { -soft } else { soft })
-                };
-                let metric = metric + agree(G0, pair[0]) + agree(G1, pair[1]);
-                let target = &mut next[window % STATES];
-                if metric > target.0 {
-                    *target = (metric, path | (input as u64) << k);
-                }
-            }
-        }
-        paths = next;
-    }
-    // The tail returns the encoder to state 0.
-    paths[0].1
+    let mut u = [false; CODED_BITS / 2];
+    convolutional::decode(coded, &mut u);
+    let bits = u[..BLOCK_BITS].iter().enumerate();
+    bits.fold(0, |block, (k, &bit)| block | u64::from(bit) << k)
 }
 
 /// Remainder of u(0) D^34 + ... + u(34) divided by the parity generator.

@@ -14,6 +14,7 @@
 
 pub mod burst;
 mod channel;
+mod equaliser;
 pub mod fcch;
 pub mod sch;
 

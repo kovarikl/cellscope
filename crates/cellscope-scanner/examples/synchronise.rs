@@ -1,7 +1,7 @@
 //! Lists the cells whose synchronisation bursts can be decoded in recordings.
 //!
 //! ```sh
-//! cargo run --release -p cellscope-scanner --example synchronise -- [-v] <recording>...
+//! cargo run --release -p cellscope-scanner --example synchronise -- [-v] [-b] <recording>...
 //! ```
 //!
 //! Tries every E-GSM 900 channel in the received part of each `SigMF`
@@ -9,6 +9,9 @@
 //! channel, an identity code and one frame count; a cell sends 21 per second.
 //! Single bursts are not shown: one in 2000 undecodable ones passes the parity
 //! check by chance. `-v` lists every burst with its position in the capture.
+//! `-b` also lists the BCCH blocks of each cell: frame number of the first burst
+//! and the octets, or `-` if the Fire code check failed. This output identifies
+//! cells: never commit it. Paging is not decoded.
 //! A development tool until `cellscope scan` exists (M7).
 
 #![allow(clippy::print_stdout, reason = "command-line tool")]
@@ -17,28 +20,27 @@ use std::error::Error;
 use std::time::Duration;
 
 use cellscope_gsm::Band;
+use cellscope_gsm::bcch;
 use cellscope_gsm::phy::{ChannelSelector, SYMBOL_RATE_HZ};
-use cellscope_gsm::sync::{Synchronization, same_cell, synchronise};
+use cellscope_gsm::sync::{Synchronization, cells, synchronise};
 use cellscope_sdr::sigmf::SigMfSource;
 use cellscope_sdr::{IqSource, Sample, SourceError};
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let mut paths: Vec<String> = std::env::args().skip(1).collect();
-    let verbose = paths.first().is_some_and(|a| a == "-v");
-    if verbose {
-        paths.remove(0);
-    }
-    if paths.is_empty() {
-        return Err("usage: synchronise [-v] <recording>...".into());
+    let (options, paths): (Vec<String>, Vec<String>) =
+        std::env::args().skip(1).partition(|a| a.starts_with('-'));
+    let option = |name: &str| options.iter().any(|a| a == name);
+    if paths.is_empty() || options.iter().any(|a| a != "-v" && a != "-b") {
+        return Err("usage: synchronise [-v] [-b] <recording>...".into());
     }
     println!("recording               MHz ARFCN BSIC (NCC BCC)  bursts  first FN  offset Hz   fit");
     for path in &paths {
-        list(path, verbose)?;
+        list(path, option("-v"), option("-b"))?;
     }
     Ok(())
 }
 
-fn list(path: &str, verbose: bool) -> Result<(), Box<dyn Error>> {
+fn list(path: &str, verbose: bool, broadcast: bool) -> Result<(), Box<dyn Error>> {
     let mut source = SigMfSource::open(path)?;
     let config = source.default_config();
     let applied = source.configure(&config)?;
@@ -71,13 +73,7 @@ fn list(path: &str, verbose: bool) -> Result<(), Box<dyn Error>> {
         };
         let mut baseband = Vec::new();
         selector.process(&samples, &mut baseband);
-        let mut cells: Vec<Vec<Synchronization>> = Vec::new();
-        for s in synchronise(&baseband) {
-            match cells.iter_mut().find(|cell| same_cell(&cell[0], &s)) {
-                Some(cell) => cell.push(s),
-                None => cells.push(vec![s]),
-            }
-        }
+        let cells = cells(&synchronise(&baseband));
         for cell in cells.iter().filter(|cell| cell.len() > 1) {
             let count = f64::from(u32::try_from(cell.len())?);
             let mean = |f: fn(&Synchronization) -> f64| cell.iter().map(f).sum::<f64>() / count;
@@ -94,6 +90,22 @@ fn list(path: &str, verbose: bool) -> Result<(), Box<dyn Error>> {
                 mean(|s| s.offset_hz),
                 mean(|s| s.fit),
             );
+            if broadcast {
+                for block in bcch::receive(&baseband, cell) {
+                    let hex = |octets: [u8; 23]| {
+                        let digits = octets.iter().map(|o| format!("{o:02x}"));
+                        digits.collect::<String>()
+                    };
+                    println!(
+                        "BCCH {name} {:.1} {} {} {} {:.3}",
+                        f64::from(u32::try_from(carrier.as_hz())?) / 1e6,
+                        block.frame_number,
+                        block.octets.map_or_else(|_| "-".into(), hex),
+                        first.bsic,
+                        block.fit,
+                    );
+                }
+            }
             if verbose {
                 for s in cell {
                     let ms = s.start / f64::from(4_u8) / SYMBOL_RATE_HZ * 1e3;

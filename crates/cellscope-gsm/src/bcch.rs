@@ -40,12 +40,17 @@ pub struct Block {
 /// that do not fit the first one ([`crate::sync::same_cell`]) are ignored.
 ///
 /// Blocks that fail the check are reported too, so that a decode rate can be
-/// computed. About one in 10^12 undecodable blocks passes the check.
+/// computed. Of random blocks, one in 2^40 passes the 40 bit check.
 #[must_use]
 pub fn receive(baseband: &[Sample], cell: &[Synchronization]) -> Vec<Block> {
     let Some(anchor) = cell.first() else {
         return Vec::new();
     };
+    // No buffer is that long. Keeps the frame arithmetic within its range for
+    // any input.
+    if anchor.start.is_nan() || anchor.start.abs() > 1e15 {
+        return Vec::new();
+    }
     let cell: Vec<&Synchronization> = cell
         .iter()
         .filter(|s| crate::sync::same_cell(anchor, s))
@@ -58,7 +63,9 @@ pub fn receive(baseband: &[Sample], cell: &[Synchronization]) -> Vec<Block> {
     block_frames(anchor, baseband.len())
         .filter_map(|frames| {
             let expected = anchor.start + FRAME_SAMPLES * real(frames);
-            // The nearest burst has the least clock drift.
+            // The nearest burst has the least clock drift: 16 ppm, the largest
+            // error that synchronisation tolerates at 940 MHz, moves the
+            // position by one symbol per multiframe.
             let distance = |s: &Synchronization| (s.start - expected).abs();
             let nearest = cell
                 .iter()

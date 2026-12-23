@@ -67,12 +67,11 @@ mod tests {
     /// c(2k+1) = u(k) + u(k-1) + u(k-3) + u(k-4).
     #[test]
     fn a_single_one_is_found_at_any_place() {
-        let response = [1, 1, 0, 1, 0, 0, 1, 1, 1, 1];
+        // -1 is a coded 1.
+        let response = [-1.0, -1.0, 1.0, -1.0, 1.0, 1.0, -1.0, -1.0, -1.0, -1.0];
         for place in 0..224 {
             let mut coded = [1.0; 456];
-            for (c, one) in coded[2 * place..].iter_mut().zip(response) {
-                *c = 1.0 - 2.0 * one as f32;
-            }
+            coded[2 * place..2 * place + 10].copy_from_slice(&response);
             let mut input = [false; 228];
             decode(&coded, &mut input);
             assert_eq!(input, core::array::from_fn(|k| k == place));

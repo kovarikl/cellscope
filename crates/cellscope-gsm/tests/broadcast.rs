@@ -4,6 +4,7 @@
     clippy::unwrap_used,
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
     clippy::print_stdout,
     reason = "test code; casts of small counts and of deliberate f32 samples"
 )]
@@ -13,6 +14,7 @@ mod support;
 use cellscope_dsp::Sample;
 use cellscope_gsm::bcch::{Block, receive};
 use cellscope_gsm::phy::ChannelSelector;
+use cellscope_gsm::rr::sch::Bsic;
 use cellscope_gsm::sync::{Synchronization, cells, synchronise};
 use support::Scene;
 
@@ -20,7 +22,12 @@ use support::Scene;
 const ONE_BLOCK: f64 = 1250.0 * 5.0 + 156.25 + 250.0;
 
 fn baseband(scene: &Scene, symbols: f64) -> Vec<Sample> {
-    let mut selector = ChannelSelector::new(scene.carrier_hz, scene.sample_rate_hz).unwrap();
+    baseband_at(scene, symbols, scene.sample_rate_hz)
+}
+
+/// For a receiver that believes the sample rate to be `nominal_hz`.
+fn baseband_at(scene: &Scene, symbols: f64, nominal_hz: f64) -> Vec<Sample> {
+    let mut selector = ChannelSelector::new(scene.carrier_hz, nominal_hz).unwrap();
     let mut output = Vec::new();
     selector.process(&scene.render(symbols), &mut output);
     output
@@ -145,6 +152,38 @@ fn any_synchronisation_burst_of_the_cell_will_do() {
     assert_eq!(receive(&x, &[]), []);
 }
 
+/// The clock of a receiver sets its frequency and its sample rate. The
+/// largest frequency offset, 15 kHz, is 16 ppm at 940 MHz.
+fn check_clock_error(ppm: f64) {
+    let scene = Scene {
+        // Low, to keep the test short.
+        sample_rate_hz: 1.4e6 * (1.0 + ppm * 1e-6),
+        error_hz: -ppm * 940.0,
+        es_n0_db: ES_N0_DB,
+        ..Scene::default()
+    };
+    let x = baseband_at(&scene, 1250.0 * (51.0 * 3.0 + 7.0), 1.4e6);
+    let cell = cells(&synchronise(&x)).remove(0);
+    let decoded = |bursts| {
+        let octets = receive(&x, bursts).into_iter().map(|b| b.octets.is_ok());
+        octets.collect::<Vec<_>>()
+    };
+    // Three symbols of drift from the first block to the last.
+    assert_eq!(decoded(&cell), [true; 4], "{ppm} ppm");
+    // One burst reaches the next multiframe, one symbol of drift away.
+    assert_eq!(decoded(&cell[..1])[..2], [true; 2], "{ppm} ppm");
+}
+
+#[test]
+fn a_fast_clock_is_followed() {
+    check_clock_error(16.0);
+}
+
+#[test]
+fn a_slow_clock_is_followed() {
+    check_clock_error(-16.0);
+}
+
 #[test]
 fn truncated_captures_are_harmless() {
     let scene = Scene::default();
@@ -167,13 +206,46 @@ fn truncated_captures_are_harmless() {
     assert_eq!(receive(&x[cut..], &later), []);
 }
 
+/// Three of four bursts hold enough of the code.
+#[test]
+fn a_silent_burst_is_bridged() {
+    let scene = Scene::default();
+    for frame in 2..6 {
+        let mut x = baseband(&scene, ONE_BLOCK);
+        let cell = cells(&synchronise(&x)).remove(0);
+        let start = (60.0 * 4.0 + 5000.0 * f64::from(frame)) as usize - 40;
+        x[start..start + 700].fill(Sample::default());
+        let found = receive(&x, &cell);
+        assert_eq!(found[0].octets, Ok(scene.payload(scene.first_frame)));
+    }
+}
+
+#[test]
+fn impossible_positions_are_harmless() {
+    let scene = Scene::default();
+    let x = baseband(&scene, ONE_BLOCK);
+    let mut cell = cells(&synchronise(&x)).remove(0);
+    for start in [f64::NAN, f64::INFINITY, -f64::INFINITY, 1e300, -1e14, 1e14] {
+        cell[0].start = start;
+        assert_eq!(receive(&x, &cell), []);
+    }
+}
+
 /// A block that is not there is reported as failed, never with octets.
 #[test]
 fn other_signals_give_no_octets() {
     let scene = Scene::default();
     let mut x = baseband(&scene, ONE_BLOCK);
     let cell = cells(&synchronise(&x)).remove(0);
-    // Another cell's training sequence: rejected, or right.
+    // Bursts with the training sequence of another cell.
+    for bsic in (0..8).filter(|bcc| *bcc != scene.bsic % 8) {
+        let mut other = cell.clone();
+        other[0].information.bsic = Bsic::new(bsic).unwrap();
+        let found = receive(&x, &other);
+        assert_eq!(found.len(), 1);
+        assert!(found[0].octets.is_err(), "{bsic}");
+    }
+    // Frames that are not of the BCCH.
     let mut other = cell.clone();
     other[0].information.frame_number = other[0].information.frame_number.offset(20);
     for block in receive(&x, &other) {

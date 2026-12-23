@@ -18,8 +18,8 @@ everyone, including coding agents.
 
 Open an [issue](https://github.com/kovarikl/cellscope/issues) for bugs, ideas
 and questions. Report vulnerabilities privately ([SECURITY.md](SECURITY.md)).
-Issues are public: never post recordings, or channels together with the
-identity codes received on them.
+Issues are public: never post recordings, decoded broadcast blocks, or
+channels together with the identity codes received on them.
 
 For larger changes, open an issue before you write code, so that scope and
 design can be settled first.

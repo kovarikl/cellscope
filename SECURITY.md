@@ -23,6 +23,7 @@ those to the operator or the GSMA.
 
 ## Sensitive data
 
-Do not attach IQ recordings, and do not list channels together with the
-identity codes received on them: that reveals where a recording was made. Say
-that you have such data, and we will agree on how to share it.
+Do not attach IQ recordings or decoded broadcast blocks, and do not list
+channels together with the identity codes received on them: that reveals where a
+recording was made. Say that you have such data, and we will agree on how to
+share it.

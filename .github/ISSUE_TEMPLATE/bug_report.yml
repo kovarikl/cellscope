@@ -5,10 +5,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Issues are public.** Do not post IQ recordings, or channels (ARFCN or
-        frequency) together with the identity codes received on them: that
-        reveals where you are. Report vulnerabilities
-        [privately](https://github.com/kovarikl/cellscope/security/advisories/new).
+        **Issues are public.** Do not post IQ recordings, decoded broadcast
+        blocks, or channels (ARFCN or frequency) together with
+        the identity codes received on them: that reveals where you are. Report
+        vulnerabilities [privately](https://github.com/kovarikl/cellscope/security/advisories/new).
   - type: textarea
     id: problem
     attributes:
@@ -46,5 +46,5 @@ body:
     id: logs
     attributes:
       label: Output
-      description: Remove identity codes and device serial numbers first.
+      description: Remove identity codes, broadcast blocks and device serial numbers first.
       render: text

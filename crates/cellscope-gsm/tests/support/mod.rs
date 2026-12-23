@@ -6,8 +6,8 @@
 //! the other. It is still by the same author: conformance rests on the vectors
 //! in `docs/testing/validation.md`.
 //!
-//! Timeslot 0 carries the real FCCH and SCH pattern. All other bursts have
-//! random bits between their tails. The phase is random for each burst, and
+//! Timeslot 0 carries the real FCCH, SCH and BCCH pattern, with random BCCH
+//! payloads. All other bursts have random bits between their tails. The phase is random for each burst, and
 //! the carrier keeps transmitting through the guard periods.
 
 use std::f64::consts::{FRAC_PI_2, TAU};
@@ -19,6 +19,18 @@ pub(crate) const SYMBOL_RATE_HZ: f64 = 1_625_000.0 / 6.0;
 
 /// TS 45.002 §5.2.5 Table 5.2.5-3.
 const TRAINING: &str = "1011100101100010000001000000111100101101010001010111011000011011";
+
+/// TS 45.002 §5.2.3.1 Table 5.2.3a.
+const NORMAL_TRAINING: [&str; 8] = [
+    "00100101110000100010010111",
+    "00101101110111100010110111",
+    "01000011101110100100001110",
+    "01000111101101000100011110",
+    "00011010111001000001101011",
+    "01001110101100000100111010",
+    "10100111110110001010011111",
+    "11101111000100101110111100",
+];
 
 /// What is received.
 #[derive(Debug, Clone, Copy)]
@@ -90,6 +102,12 @@ impl Scene {
             .collect()
     }
 
+    /// The octets of the BCCH block in the 51-multiframe of `frame`.
+    pub(crate) fn payload(&self, frame: u32) -> [u8; 23] {
+        let mut random = Random(self.seed ^ u64::from(frame / 51) << 32 ^ 0xBCC4);
+        std::array::from_fn(|_| (random.next() >> 56) as u8)
+    }
+
     /// Bits of the burst in slot `i`, where slot 1 starts the first frame.
     fn slot_bits(&self, i: usize, random: &mut Random) -> [u8; 148] {
         let mut bits: [u8; 148] = std::array::from_fn(|_| (random.next() >> 63) as u8);
@@ -97,11 +115,17 @@ impl Scene {
             bits[tail].fill(0);
         }
         if i % 8 == 1 {
-            let frame = self.first_frame + (i / 8) as u32;
+            // TS 45.002 §4.3.3: the last frame number is 2 715 647.
+            let frame = (self.first_frame + (i / 8) as u32) % 2_715_648;
             // TS 45.002 clause 7 Table 3.
             match frame % 51 {
                 0 | 10 | 20 | 30 | 40 => bits = [0; 148],
                 1 | 11 | 21 | 31 | 41 => bits = synchronisation_burst(self.bsic, frame),
+                t3 @ 2..=5 => {
+                    let block = broadcast_block(self.payload(frame));
+                    let training = NORMAL_TRAINING[usize::from(self.bsic % 8)];
+                    bits = normal_burst(&block[t3 as usize - 2], training);
+                }
                 _ => {}
             }
         }
@@ -154,6 +178,55 @@ fn synchronisation_burst(bsic: u8, frame: u32) -> [u8; 148] {
     let burst = [0; 3].into_iter().chain(coded[..39].iter().copied());
     let burst = burst.chain(training).chain(coded[39..].iter().copied());
     let burst: Vec<u8> = burst.chain([0; 3]).collect();
+    burst.try_into().unwrap()
+}
+
+/// Coded bits of the four bursts of a BCCH block (TS 45.003 §4.1).
+fn broadcast_block(payload: [u8; 23]) -> [[u8; 114]; 4] {
+    // Bit 1 of each octet is sent first (TS 44.004 §7.10).
+    let mut u: Vec<u8> = payload
+        .iter()
+        .flat_map(|octet| (0..8).map(move |bit| octet >> bit & 1))
+        .collect();
+    // Fire code: long division on lists of coefficients, by the product of the
+    // two factors.
+    let mut generator = [0; 41];
+    for a in [0, 23] {
+        for b in [0, 14, 17] {
+            generator[a + b] ^= 1;
+        }
+    }
+    let mut rest = u.clone();
+    rest.resize(224, 0);
+    for i in 0..184 {
+        if rest[i] == 1 {
+            for (r, g) in rest[i..].iter_mut().zip(generator) {
+                *r ^= g;
+            }
+        }
+    }
+    u.extend(rest[184..].iter().map(|r| r ^ 1));
+    u.extend([0; 4]);
+
+    let u = |k: usize, delay: usize| if k < delay { 0 } else { u[k - delay] };
+    let coded = (0..228).flat_map(|k| {
+        let c = u(k, 0) ^ u(k, 3) ^ u(k, 4);
+        [c, c ^ u(k, 1)]
+    });
+    let coded: Vec<u8> = coded.collect();
+    // Table 1: the columns start with bits 0, 57, ..., 399, and go down in
+    // steps of 64. The first four are the even positions of the four bursts,
+    // the last four the odd ones.
+    std::array::from_fn(|burst| {
+        std::array::from_fn(|j| coded[(57 * (burst + j % 2 * 4) + j / 2 * 64) % 456])
+    })
+}
+
+/// TS 45.002 §5.2.3.1, with both flags set as in TS 45.003 §4.1.5.
+fn normal_burst(coded: &[u8; 114], training: &str) -> [u8; 148] {
+    let (first, second) = coded.split_at(57);
+    let training: Vec<u8> = training.bytes().map(|b| b - b'0').collect();
+    let burst = [&[0; 3], first, &[1], &training, &[1], second, &[0; 3]].concat();
     burst.try_into().unwrap()
 }
 

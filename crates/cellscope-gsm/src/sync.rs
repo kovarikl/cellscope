@@ -66,3 +66,19 @@ pub fn same_cell(a: &Synchronization, b: &Synchronization) -> bool {
         && (elapsed - frames).abs() <= tolerance
         && expected == b.information.frame_number
 }
+
+/// Sorts results from one baseband buffer by cell ([`same_cell`]), in order of
+/// first appearance.
+///
+/// A cell with a single burst may be a false one (see [`synchronise`]).
+#[must_use]
+pub fn cells(synchronizations: &[Synchronization]) -> Vec<Vec<Synchronization>> {
+    let mut cells: Vec<Vec<Synchronization>> = Vec::new();
+    for s in synchronizations {
+        match cells.iter_mut().find(|cell| same_cell(&cell[0], s)) {
+            Some(cell) => cell.push(*s),
+            None => cells.push(vec![*s]),
+        }
+    }
+    cells
+}

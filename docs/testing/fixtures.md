@@ -38,8 +38,8 @@ read by `tests/sigmf.rs`.
 its scenes are written in the tests, so no files are needed.
 
 `crates/cellscope-gsm/tests/support` generates a broadcast carrier: TDMA frames
-with FCCH and SCH bursts in their places on timeslot 0 and random bursts
-elsewhere, GMSK as in TS 45.004 §2, a random phase per burst. A `Scene` sets
+with FCCH, SCH and BCCH bursts (random octets) in their places on timeslot 0 and
+random bursts elsewhere, GMSK as in TS 45.004 §2, a random phase per burst. A `Scene` sets
 sample rate, carrier position, frequency error, delay, Es/N0, one echo, BSIC,
 first frame number and seed. Nothing is stored: the same scene always gives the
 same samples. It shares no code or constants with the receiver.
@@ -95,7 +95,8 @@ dataset names, mandatory extensions).
   confirmed in the official SigMF v1.2.6 JSON schema).
 - **Never commit channels together with the identity codes received on them**
   (owner decision, 2026-12-22): the combination reveals where a recording was
-  made. Such lists stay in `fixtures/local/`.
+  made. Such lists stay in `fixtures/local/`, and so does the content of BCCH
+  blocks.
 - Recordings contain only broadcast channels of public networks. Before
   sharing a recording, check local law on publishing radio recordings and
   limit content to the BCCH carrier bandwidth where possible.
@@ -110,6 +111,9 @@ In `fixtures/local/`, `cu8`, 2.4 MS/s, gain 40.2 dB, RTL-SDR Blog V4:
   `cellscope-scanner/tests/recordings.rs`.
 - `m2-rate256-926100` to `-960100`: the same at 2.56 MS/s, some minutes later,
   to tell aliases from carriers.
+- `live/m3-live-*`: 2 s each, 2026-12-23, the 18 hops of the E-GSM band.
+- `sch-expected.txt`, `bcch-expected.txt`: results of independent decoders for
+  the opt-in tests (GSM-SCH-REC-1, GSM-BCCH-REC-1). They identify cells.
 
 ## Golden vectors
 

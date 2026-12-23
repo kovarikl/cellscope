@@ -9,7 +9,7 @@
 - [ ] `scripts/check.sh` passes
 - [ ] New logic has tests; standards-derived code cites specification, version and clause
 - [ ] No code copied from GPL projects
-- [ ] No recordings, and no channels listed with the identity codes received on them
+- [ ] No recordings or received broadcast blocks, and no channels listed with the identity codes received on them
 - [ ] Documentation is up to date
 
 ## Known limits

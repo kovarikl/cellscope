@@ -10,11 +10,11 @@ GSM carriers, synchronise to them, decode the publicly broadcast System
 Information, and report ARFCN, BSIC, MCC/MNC/LAC/Cell ID, neighbour cells and
 relative signal levels.
 
-> **Status: early development, M3 (GSM physical layer) complete.** Cellscope
-> finds GSM carriers, synchronises to them and decodes the base station
-> identity code (BSIC) and frame number. It does not decode System Information
-> yet, so it cannot name networks or cells. There are no releases, and the
-> library APIs will change. See the
+> **Status: early development, M4 (broadcast channel decoding) complete.**
+> Cellscope finds GSM carriers, synchronises to their cells (BSIC, frame number)
+> and decodes the blocks of the broadcast control channel. It does not interpret
+> their messages yet, so it cannot name a network or cell. There are no
+> releases, and the library APIs will change. See the
 > [project state](docs/development/project-state.md) and the
 > [roadmap](docs/development/roadmap.md).
 
@@ -23,7 +23,8 @@ What works today:
 - IQ samples from an RTL-SDR Blog V4, SigMF recordings and a synthetic
   generator through one interface, and recording to SigMF
 - Surveying a band and ranking carrier candidates
-- Synchronising to cells in recordings, checked against gr-gsm
+- Synchronising to cells in recordings and decoding their broadcast blocks,
+  checked against gr-gsm
 - GSM band and ARFCN tables from 3GPP TS 45.005, with a CLI to query them
 
 Cellscope only receives. It does not transmit, impersonate base stations,
@@ -57,7 +58,8 @@ cargo run --release -p cellscope-cli --features rtlsdr --example survey -- egsm9
 cargo run --release -p cellscope-cli --example survey -- egsm900 fixtures/local/test
 ```
 
-List the cells that can be decoded in a recording:
+List the cells in recordings, with `-b` also their broadcast blocks in hex. That
+output identifies cells and so the place of the recording; do not publish it:
 
 ```sh
 cargo run --release -p cellscope-scanner --example synchronise -- fixtures/local/test
@@ -70,9 +72,9 @@ the code is built and tested without a receiver. See
 ## Legal
 
 Radio reception is regulated differently in each country. You are responsible
-for following the law where you use Cellscope. The combination of channels and
-identity codes reveals where a recording was made, so think before you publish
-results or recordings.
+for following the law where you use Cellscope. Recordings, decoded broadcast
+blocks, and channels listed with their identity codes reveal where a recording
+was made, so think before you publish them.
 
 ## Layout
 

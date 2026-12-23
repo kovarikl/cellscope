@@ -1,0 +1,50 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public.** Do not post IQ recordings, decoded broadcast
+        blocks, or channels (ARFCN or frequency) together with
+        the identity codes received on them: that reveals where you are. Report
+        vulnerabilities [privately](https://github.com/kovarikl/cellscope/security/advisories/new).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The exact command, and the input if it is synthetic.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: Output of `git rev-parse --short HEAD`
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and architecture
+      placeholder: Ubuntu 24.04, x86_64
+    validations:
+      required: true
+  - type: input
+    id: receiver
+    attributes:
+      label: Receiver
+      description: Model, sample rate and gain. Leave empty if none is involved.
+      placeholder: RTL-SDR Blog V4, 2.4 MS/s, 40 dB
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output
+      description: Remove identity codes, broadcast blocks and device serial numbers first.
+      render: text

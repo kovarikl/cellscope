@@ -1,5 +1,8 @@
 # Cellscope
 
+[![CI](https://github.com/kovarikl/cellscope/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kovarikl/cellscope/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Cellscope is a native Rust platform for **passive** cellular radio discovery
 and analysis with software-defined radio receivers. Its first goal is a
 standards-based GSM (2G) cell scanner for the RTL-SDR Blog V4. It will find
@@ -7,12 +10,22 @@ GSM carriers, synchronise to them, decode the publicly broadcast System
 Information, and report ARFCN, BSIC, MCC/MNC/LAC/Cell ID, neighbour cells and
 relative signal levels.
 
-> **Status: M4 (broadcast channel decoding).** Cellscope finds GSM carriers,
-> synchronises to their cells (BSIC, frame number) and decodes the blocks of the
-> broadcast control channel. It does not interpret their messages yet, so it
-> cannot name a network or cell. IQ samples come from an RTL-SDR Blog V4, SigMF
-> recordings or a synthetic generator. See [docs/development/project-state.md](docs/development/project-state.md)
-> and the [roadmap](docs/development/roadmap.md).
+> **Status: early development, M4 (broadcast channel decoding) complete.**
+> Cellscope finds GSM carriers, synchronises to their cells (BSIC, frame number)
+> and decodes the blocks of the broadcast control channel. It does not interpret
+> their messages yet, so it cannot name a network or cell. There are no
+> releases, and the library APIs will change. See the
+> [project state](docs/development/project-state.md) and the
+> [roadmap](docs/development/roadmap.md).
+
+What works today:
+
+- IQ samples from an RTL-SDR Blog V4, SigMF recordings and a synthetic
+  generator through one interface, and recording to SigMF
+- Surveying a band and ranking carrier candidates
+- Synchronising to cells in recordings and decoding their broadcast blocks,
+  checked against gr-gsm
+- GSM band and ARFCN tables from 3GPP TS 45.005, with a CLI to query them
 
 Cellscope only receives. It does not transmit, impersonate base stations,
 identify or track subscribers, intercept private communications, or break
@@ -20,7 +33,12 @@ encryption.
 
 ## Try it
 
+You need [rustup](https://rustup.rs), which installs the pinned Rust version by
+itself. No SDR hardware or driver is needed for the first commands:
+
 ```sh
+git clone https://github.com/kovarikl/cellscope.git
+cd cellscope
 cargo run -p cellscope-cli -- bands
 cargo run -p cellscope-cli -- arfcn 975 --band egsm900
 ```
@@ -47,6 +65,17 @@ output identifies cells and so the place of the recording; do not publish it:
 cargo run --release -p cellscope-scanner --example synchronise -- fixtures/local/test
 ```
 
+Only the RTL-SDR Blog V4 on macOS has been tested with real signals. On Linux,
+the code is built and tested without a receiver. See
+[docs/development/hardware.md](docs/development/hardware.md).
+
+## Legal
+
+Radio reception is regulated differently in each country. You are responsible
+for following the law where you use Cellscope. Recordings, decoded broadcast
+blocks, and channels listed with their identity codes reveal where a recording
+was made, so think before you publish them.
+
 ## Layout
 
 The work is split into library crates: `cellscope-core` (shared types),
@@ -64,8 +93,14 @@ scripts/fetch-standards.sh  # download the 3GPP/ETSI baseline (not committed)
 ```
 
 The default build needs no SDR hardware or drivers. Details:
-[docs/development/setup.md](docs/development/setup.md). Contributor and agent
-rules: [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md).
+[docs/development/setup.md](docs/development/setup.md).
+
+## Contributing
+
+Bug reports and pull requests are welcome. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) first; [AGENTS.md](AGENTS.md) holds the rules
+for all contributors, coding agents included. Report vulnerabilities privately
+as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

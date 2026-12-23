@@ -5,8 +5,8 @@ content; do not append a log. Last updated: 2026-12-23 (after M4).
 
 ## Current milestone
 
-**M4 — Broadcast channel decoding: complete** on branch `m4-broadcast-channel`,
-not pushed. M5 must not start until the owner gives the go-ahead.
+**M4 — Broadcast channel decoding: complete**, merged (pull request 6).
+M5 must not start until the owner gives the go-ahead.
 
 | M4 acceptance criterion | Status | Evidence |
 |---|---|---|
@@ -28,6 +28,9 @@ not pushed. M5 must not start until the owner gives the go-ahead.
 - M4, `cellscope-gsm`: `bcch::receive` gives the BCCH blocks of a cell as octets
   or a failed check; `coding::bcch`, normal bursts, `sync::cells`. The example
   prints the blocks with `-b`.
+- Public repository: security policy, issue forms, pull request template,
+  monthly Dependabot updates, a README for new users. A code of
+  conduct is missing: it needs a public contact address from the owner.
 
 ## Cells decoded in the recordings (observed 2026-12-22)
 
@@ -48,7 +51,7 @@ decision, 2026-12-22; the repository is public).
 | BCCH in all 66 recordings | 249 of 379 blocks decoded; 137 of them have no independent confirmation |
 | SCH against gr-gsm (M3), 57 pairs of recording and cell | 22 agree, 0 differ, 34 without a result from gr-gsm, 1 where it finds only the other cell |
 | Mutation checks (M4) | 15 deliberate defects, all found. Two others first survived: one led to a better test, one to removing the timing search, which lost blocks |
-| GitHub Actions CI | not run for M4 (branch not pushed). Pull requests run on Linux only; macOS runs on `main` |
+| GitHub Actions CI | pass on Linux for M4 (pull request 6). macOS runs on `main` only; its jobs failed there after M3 because GitHub had no runner free |
 | Live reception (2026-12-23, M3) | V4, whole E-GSM band, 18 captures of 2 s: 17 cells synchronised, no samples dropped ([hardware.md](hardware.md)). M4 used these captures as files |
 
 ## Work in progress
@@ -103,5 +106,5 @@ Context and a ready-to-use prompt: [handoff-m5.md](handoff-m5.md).
 
 ## Decisions requiring owner approval
 
-1. Pushing the M4 branch and opening a pull request.
-2. Go-ahead for M5.
+1. Go-ahead for M5.
+2. A public contact address for a code of conduct.

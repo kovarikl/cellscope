@@ -52,6 +52,11 @@ gr-gsm also found nothing in one recording of a strong one (cause not
 examined). They rest on Cellscope and, in part, the numpy script. The full lists
 are in `fixtures/local/m3-evidence/`, not in Git.
 
+The same check on the live captures of 2026-12-23 ([hardware.md](../development/hardware.md)),
+20 pairs of capture and cell: 7 agree in BSIC and frame numbers (6 cells, 255
+bursts), two of the cells not confirmed before. None differ. For 12 pairs gr-gsm
+delivers nothing; in one it finds only the other of two cells on the channel.
+
 ```sh
 printf 'FROM debian:bookworm-slim\nRUN apt-get update && apt-get install -y --no-install-recommends gr-gsm python3-numpy\n' | docker build -t cellscope-grgsm-check -
 docker run -i --rm --network none -v "$PWD":/w:ro -w /w cellscope-grgsm-check \

@@ -1,12 +1,12 @@
 # Project state
 
 Snapshot for resuming work without conversation history. Replace stale
-content; do not append a log. Last updated: 2026-12-22 (M3).
+content; do not append a log. Last updated: 2026-12-23 (after M3).
 
 ## Current milestone
 
-**M3 — GSM physical layer: all criteria met, pending owner review** of
-the pull request from branch `m3-gsm-physical-layer`. M4 must not start until the owner gives the go-ahead.
+**M3 — GSM physical layer: complete**, merged (pull request 3). M4 must not start
+until the owner gives the go-ahead.
 
 | M3 acceptance criterion | Status | Evidence |
 |---|---|---|
@@ -44,7 +44,7 @@ decision, 2026-12-22; the repository is public).
 | gr-gsm with Osmocom's SCH decoder, 37 pairs of recording and carrier | 15 agree in BSIC and frame numbers, 0 differ, 22 without a result from gr-gsm |
 | Mutation checks | 11 deliberate defects; 10 found at once, the 11th (a wrong training bit) after adding a test |
 | GitHub Actions CI | pass on Linux and macOS for commit `556f54a`. Pull requests now run on Linux only; macOS runs on `main` |
-| Live reception | not tried in M3; recordings only |
+| Live reception (2026-12-23) | V4, whole E-GSM band, 18 captures of 2 s: 17 cells decoded, no samples dropped; gr-gsm agrees on 6 of them, none differ ([hardware.md](hardware.md)) |
 
 ## Work in progress
 
@@ -73,8 +73,6 @@ None.
 
 ## Unverified assumptions
 
-- Bit order of the SCH message: from TS 44.004, which is not in the register.
-  Confirmed by real signals and Osmocom's decoder (traceability, note 1).
 - The backend works on Linux.
 - The usable passband scales with the sample rate.
 - One channel decodes as a cell in one capture but is absent minutes later; not
@@ -89,11 +87,9 @@ Settled in M3: resampling (ADR 0010).
 
 ## Next recommended task
 
-After owner review: **M4 — Broadcast channel decoding** ([roadmap](roadmap.md)).
+**M4 — Broadcast channel decoding** ([roadmap](roadmap.md)).
 Context and a ready-to-use prompt: [handoff-m4.md](handoff-m4.md).
 
 ## Decisions requiring owner approval
 
-1. Adding TS 44.004 V19.0.0 to the standards register.
-2. Merging the M3 pull request.
-3. Go-ahead for M4.
+1. Go-ahead for M4.

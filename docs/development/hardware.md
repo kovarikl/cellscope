@@ -149,3 +149,13 @@ tested for 60 s without loss.
 ### Still open
 
 Linux; runs longer than 60 s; other receivers; HF and VHF inputs.
+
+**Synchronisation on live signals** (M3, 2026-12-23, antenna and location not
+recorded). E-GSM 900 in 18 captures of 2 s at 2.4 MS/s, gain 40.2 dB, no samples
+dropped, decoded right after recording. 17 cells on 16 channels gave between 5
+and 43 SCH bursts per capture (a cell sends about 43 in 2 s). 11 of the cells were
+also in the recordings of 2026-12-22, with the same BSIC on the same channel. 8 of
+the 19 channels decoded then gave nothing this time; the cause was not examined.
+gr-gsm agrees with every cell that it finds
+([validation.md](../testing/validation.md)). The list is in `fixtures/local/live/`,
+not in Git.

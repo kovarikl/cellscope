@@ -1,12 +1,19 @@
-//! Scanning a band for GSM carriers.
+//! Scanning bands for GSM cells.
 //!
-//! The steps so far are plain blocking calls:
+//! [`ScanConfig::plan`] checks a configuration against a source, and
+//! [`scan::start`] runs it on threads of its own: it surveys the bands, decodes
+//! the broadcast channels it finds and reports the cells, with events on the way.
+//! Its documentation has an example.
+//!
+//! The steps are also available as plain blocking calls:
 //!
 //! 1. [`plan`]: which centre frequencies cover the channels of a band
 //!    ([`SurveyPlan::new`]).
 //! 2. [`survey`]: receive at each of them and measure every channel
 //!    ([`survey::survey`], or [`Surveyor`] hop by hop).
 //! 3. [`detect`]: which channels hold a carrier ([`detect::detect`]).
+//! 4. [`decode`]: the cells and messages in the baseband of one channel.
+//! 5. [`cells`]: many receptions combined into one observation per cell.
 //!
 //! ```
 //! use cellscope_core::Frequency;
@@ -36,8 +43,6 @@
 //!
 //! All levels are relative to the full scale of the receiver (dBFS) or to the
 //! noise floor. Nothing here is calibrated, so there are no absolute powers.
-//!
-//! Scan handles, events and threads (ADR 0005, 0007) follow in milestone M6.
 
 mod capture;
 pub mod cells;

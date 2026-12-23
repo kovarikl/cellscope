@@ -1,6 +1,6 @@
 # 0005 — Frontend-independent application interface
 
-- Status: Proposed (implemented and confirmed in M6)
+- Status: Accepted (implemented in M6, 2026-12-23)
 - Date: 2026-12-21
 
 ## Context
@@ -12,13 +12,18 @@ monitoring. None may shape the core, and none is built now.
 
 The scanner exposes plain Rust types: `ScanConfig` → validated `ScanPlan`
 (against source capabilities) → `start` returns a `ScanHandle` (commands:
-cancel, pause/resume where supported, state snapshot, latest spectrum, join)
+cancel, pause/resume, state snapshot, latest spectrum, join)
 and an event receiver (`ScanEvent`). Details and delivery semantics:
 `docs/architecture/frontend-integration.md` and `concurrency.md`.
 
 - No GUI framework, web framework or async runtime in library crates.
 - serde support behind an optional `serde` feature on result/vocabulary types.
 - Exported results carry a `schema_version`.
+
+Confirmed in M6, with these differences from the first sketch: pause works with
+every source ([ADR 0011](0011-scan-pipeline.md)); devices are enumerated by the
+backends, not by the scanner, which must not know them. The `serde` feature and
+the `schema_version` come with the first export, in M7.
 
 ## Consequences
 

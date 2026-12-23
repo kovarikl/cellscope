@@ -1,6 +1,7 @@
 # 0007 — Concurrency and data flow
 
-- Status: Accepted. Channel choice decided in M1.
+- Status: Accepted. Channel choice decided in M1. The event channel and the flow
+  of IQ inside the scanner are settled in [ADR 0011](0011-scan-pipeline.md).
 - Date: 2026-12-21, channel choice 2026-12-22
 
 ## Decision

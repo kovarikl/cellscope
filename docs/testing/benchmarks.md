@@ -2,6 +2,47 @@
 
 Only measured numbers. Add machine, toolchain, commit and command to each set.
 
+## 2026-12-23, M6: complete scans
+
+Apple M1 Pro, macOS 27.2, Rust 1.100.1, release build. Source: recordings, which
+deliver as fast as they are read, so these are computing times. A live scan also
+takes the time to receive; that was not measured.
+
+Cost of each step, four recordings of 2 s at 2.4 MS/s, ten channels each, seconds
+of one core per channel and second of signal (temporary program, not in Git):
+
+| Step | Mean | Largest |
+|---|---|---|
+| Channel selection | 0.157 | 0.175 |
+| Synchronisation | 0.016 | 0.020 |
+| BCCH blocks | 0.0002 | 0.0008 |
+
+Whole E-GSM 900 band in 18 recordings of 2 s (`m3-live`), nothing else running,
+`/usr/bin/time -l target/release/examples/scan [-a] <recordings>`:
+
+| Channels decoded | Duration | Largest resident memory | Cells |
+|---|---|---|---|
+| 29 candidates | 9.9 s | 125 MB | 16 |
+| all 174 | 59.0 s | 127 MB | 18 |
+
+The two captures take 77 MB of it.
+
+Cancelling a scan of all channels at 30 moments, from the call to the last event:
+median 3.3 ms, longest 18.1 ms; with other tests running, 3.7 ms and 29.6 ms.
+Reading a file does not block. A source that blocks adds up to 100 ms, and its own
+start and stop:
+`cargo test --release -p cellscope-scanner --test scan_recordings cancel -- --ignored --nocapture`.
+
+Cells found among the candidates only, compared with all channels:
+
+| Recordings | Cells in all channels | Channels decoded | Found | Blocks decoded of the missed |
+|---|---|---|---|---|
+| `m2-egsm`, 1 s | 16 | 38 | 14 | 0, 0 |
+| `m2-rate256`, 1 s | 16 | 32 | 16 | |
+| `m3-live`, 2 s | 17 | 29 | 15 | 5, 0 |
+
+These 17 are the cells known from M4; both scans of `m3-live` find one more.
+
 ## 2026-12-23, M4: BCCH blocks
 
 Apple M1 Pro, macOS 27.2, Rust 1.100.1. Synthetic carrier at 2.4 MS/s, 400 trials

@@ -7,6 +7,7 @@
 //!    frame later and demodulates it.
 //!
 //! [`crate::sync::synchronise`] runs steps 2 and 3 and decodes the result.
+//! [`crate::bcch::receive`] then demodulates the normal bursts of the BCCH.
 //!
 //! "Baseband" always means samples of one carrier, centred on 0 Hz, at
 //! [`BASEBAND_RATE_HZ`]: four samples per symbol. Positions are indices into

@@ -33,7 +33,7 @@ flowchart LR
 | Candidate detection | scanner (+ dsp helpers) | M2 | PSD → ARFCNs with relative power above a measured noise floor. |
 | Channel selection | dsp + gsm::phy | M3 | wideband samples → single-carrier baseband at a GSM-friendly rate. |
 | FCCH / SCH | gsm::phy, gsm::coding | M3 | baseband → frequency offset estimate, burst timing, BSIC, TDMA frame number. |
-| BCCH decode | gsm::phy, gsm::coding | M4 | bursts at known frame positions → 184-bit blocks with Fire-code pass/fail. |
+| BCCH decode | gsm::bcch (gsm::phy, gsm::coding) | M4 | baseband + SCH results of one cell → 23-octet blocks from frames 2 to 5 of 51, with Fire-code pass/fail. Other frames are not demodulated. |
 | L2/L3 | gsm::l2, gsm::rr | M5 | blocks → typed System Information messages. |
 | Aggregation | scanner | M6 | per-carrier decode results → cell observations (identity, neighbours, level, quality, timestamps, decode statistics). |
 

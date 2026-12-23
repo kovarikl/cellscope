@@ -7,11 +7,11 @@ GSM carriers, synchronise to them, decode the publicly broadcast System
 Information, and report ARFCN, BSIC, MCC/MNC/LAC/Cell ID, neighbour cells and
 relative signal levels.
 
-> **Status: M2 (RF observation).** Cellscope finds channels that probably hold a
-> GSM carrier, but does not decode anything yet. What works today: IQ samples
-> from an RTL-SDR Blog V4, SigMF recordings and a synthetic generator through
-> one interface; recording to SigMF; surveying a band and ranking carrier
-> candidates; GSM band/ARFCN tables from 3GPP TS 45.005 and a CLI to query them. See [docs/development/project-state.md](docs/development/project-state.md)
+> **Status: M4 (broadcast channel decoding).** Cellscope finds GSM carriers,
+> synchronises to their cells (BSIC, frame number) and decodes the blocks of the
+> broadcast control channel. It does not interpret their messages yet, so it
+> cannot name a network or cell. IQ samples come from an RTL-SDR Blog V4, SigMF
+> recordings or a synthetic generator. See [docs/development/project-state.md](docs/development/project-state.md)
 > and the [roadmap](docs/development/roadmap.md).
 
 Cellscope only receives. It does not transmit, impersonate base stations,
@@ -38,6 +38,13 @@ Survey the E-GSM 900 band live at 40 dB gain, or in recordings:
 ```sh
 cargo run --release -p cellscope-cli --features rtlsdr --example survey -- egsm900 --live 40
 cargo run --release -p cellscope-cli --example survey -- egsm900 fixtures/local/test
+```
+
+List the cells in recordings, with `-b` also their broadcast blocks in hex. That
+output identifies cells and so the place of the recording; do not publish it:
+
+```sh
+cargo run --release -p cellscope-scanner --example synchronise -- fixtures/local/test
 ```
 
 ## Layout

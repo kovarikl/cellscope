@@ -12,16 +12,17 @@
 //! - [`modulation`]: what the spectrum of a modulated carrier looks like.
 //! - [`phy`]: channel selection, frequency correction and synchronisation
 //!   bursts.
-//! - [`coding`]: channel decoding, so far of the synchronisation channel.
+//! - [`coding`]: channel decoding of the synchronisation and broadcast control
+//!   channels.
 //! - [`rr`]: broadcast messages, so far the synchronisation channel
 //!   information.
 //! - [`frame`]: TDMA frame numbers.
-//! - [`sync`]: all of the above in one step, from baseband samples to the
-//!   identity code and frame number of a cell.
+//! - [`sync`]: from baseband samples to the identity code and frame number of a
+//!   cell.
+//! - [`bcch`]: from there to the octets of its broadcast blocks.
 //!
-//! Planned, added in their milestones (`docs/development/roadmap.md`): BCCH
-//! reception (M4), `l2` (LAPDm Bbis frames, M5) and System Information in `rr`
-//! (M5). This crate does not depend on any SDR crate: it consumes sample
+//! Planned, added in their milestones (`docs/development/roadmap.md`): `l2`
+//! (LAPDm Bbis frames, M5) and System Information in `rr` (M5). This crate does not depend on any SDR crate: it consumes sample
 //! buffers, not devices.
 
 pub mod band;

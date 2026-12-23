@@ -131,10 +131,11 @@ fn decode(
         let offset = channel.frequency.offset_from(applied.center_frequency);
         #[allow(clippy::cast_precision_loss)]
         let offset_hz = offset.map_or(f64::NAN, |hz| hz as f64);
-        let mut selector = ChannelSelector::new(offset_hz, applied.sample_rate_hz)?;
+        let selector = ChannelSelector::new(offset_hz, applied.sample_rate_hz)?;
         let mut pieces = Vec::new();
         for piece in capture.pieces() {
-            selector.reset();
+            // Nothing of the signal before a break may reach the piece after it.
+            let mut selector = selector.clone();
             baseband.clear();
             for chunk in piece.chunks(CHUNK_SAMPLES) {
                 if cancelled.load(Ordering::Relaxed) {

@@ -75,8 +75,10 @@ struct Air {
     streams: Vec<(Frequency, Arc<Vec<Sample>>)>,
     /// Loses this many samples after that many.
     loss: Option<(usize, usize)>,
-    /// Streams, counted from 1, in which every read waits in vain.
-    silent: std::ops::Range<u32>,
+    /// Selects streams, counted from 1, in which every read waits in vain.
+    silent: fn(u32) -> bool,
+    /// Reports an impossible sample rate for the first stream.
+    lies: bool,
     starts: u32,
     tuned: usize,
     position: Option<usize>,
@@ -118,7 +120,8 @@ impl Air {
             },
             streams: streams.clone(),
             loss,
-            silent: 0..0,
+            silent: |_| false,
+            lies: false,
             starts: 0,
             tuned: 0,
             position: None,
@@ -137,7 +140,11 @@ impl IqSource for Air {
         self.tuned = self.streams.iter().position(|s| s.0 == center).unwrap();
         Ok(AppliedConfig {
             center_frequency: center,
-            sample_rate_hz: f64::from(config.sample_rate_hz),
+            sample_rate_hz: if self.lies && self.starts == 0 {
+                1.0
+            } else {
+                f64::from(config.sample_rate_hz)
+            },
             gain: None,
             correction_ppm: 0,
         })
@@ -151,7 +158,7 @@ impl IqSource for Air {
 
     fn read(&mut self, buf: &mut [Sample], timeout: Duration) -> Result<ReadInfo, SourceError> {
         let mut position = self.position.unwrap();
-        if self.silent.contains(&self.starts) {
+        if (self.silent)(self.starts) {
             std::thread::sleep(timeout);
             return Err(SourceError::Timeout);
         }
@@ -224,6 +231,8 @@ impl<S: IqSource, F: FnMut() -> Result<(), SourceError> + Send> IqSource for Hoo
 
 impl<S, F> Drop for Hooked<S, F> {
     fn drop(&mut self) {
+        // Closing a device takes time.
+        std::thread::sleep(Duration::from_millis(30));
         self.dropped.store(true, Ordering::SeqCst);
     }
 }
@@ -446,6 +455,8 @@ fn a_slow_consumer_neither_blocks_nor_loses_cells() {
     assert_eq!(warnings, result.statistics.breaks);
     assert!(warnings >= 10);
     // A cell is discovered before it is updated, and the update is the latest.
+    let channels: HashSet<_> = result.candidates.iter().map(|c| c.1.channel).collect();
+    assert_eq!(channels.len(), result.candidates.len());
     let mut discovered = HashSet::new();
     for event in &waiting {
         match &event.event {
@@ -515,6 +526,7 @@ fn a_paused_scan_stops_the_source_and_goes_on() {
     let result = handle.join();
     assert!(matches!(result.reason, FinishReason::Cancelled));
     assert_eq!(found(&result), BOTH);
+    assert!(!events.any(|e| matches!(e.event, ScanEvent::Resumed)));
 }
 
 fn failure(result: &ScanResult) -> &ScanError {
@@ -591,7 +603,7 @@ fn a_stalled_hop_is_left_out_but_a_silent_source_fails() {
 
     // The survey of the first hop: its cell is missed, the other one is not.
     let mut source = Air::new(None);
-    source.silent = 1..2;
+    source.silent = |n| n == 1;
     let (handle, events) = start(&config, source);
     let result = handle.join();
     assert!(matches!(result.reason, FinishReason::Completed));
@@ -604,22 +616,48 @@ fn a_stalled_hop_is_left_out_but_a_silent_source_fails() {
         revisit: Duration::ZERO,
     };
     let mut source = Air::new(None);
-    source.silent = 4..u32::MAX;
+    source.silent = |n| n >= 4;
     let (handle, events) = start(&config, source);
     let result = handle.join();
     assert!(matches!(failure(&result), ScanError::Stalled));
     assert_eq!(result.cells.len(), 1);
     assert_eq!(stalls(&result, events), 3);
 
+    // One hop of every pass: never three in a row.
+    let mut source = Air::new(None);
+    source.silent = |n| n % 3 == 1;
+    let (handle, mut events) = start(&config, source);
+    let fifth = |e: &scan::Event| matches!(e.event, ScanEvent::PassFinished { pass } if pass >= 5);
+    assert!(events.any(|e| fifth(&e)));
+    handle.cancel();
+    let result = handle.join();
+    assert!(matches!(result.reason, FinishReason::Cancelled));
+    assert!(result.statistics.failed_hops >= 5);
+
     // Never a sample.
     config.mode = ScanMode::SinglePass;
     let mut source = Air::new(None);
-    source.silent = 0..u32::MAX;
+    source.silent = |_| true;
     let (handle, _events) = start(&config, source);
     assert!(matches!(
         failure(&handle.join()),
         ScanError::NothingReceived
     ));
+}
+
+/// While one hop fails in processing, the next one is being received. It must
+/// not be waited for, which would take a minute here.
+#[test]
+fn a_failure_ends_the_reception_under_way() {
+    let mut config = config();
+    config.survey.stall_timeout = Duration::from_secs(60);
+    let mut source = Air::new(None);
+    source.lies = true;
+    source.silent = |n| n == 2;
+    let begun = Instant::now();
+    let (handle, _events) = start(&config, source);
+    assert!(matches!(failure(&handle.join()), ScanError::Processing(_)));
+    assert!(begun.elapsed() < Duration::from_secs(10));
 }
 
 #[test]

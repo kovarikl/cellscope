@@ -39,10 +39,13 @@
 //!
 //! Scan handles, events and threads (ADR 0005, 0007) follow in milestone M6.
 
+pub mod cells;
+pub mod decode;
 pub mod detect;
 pub mod plan;
 pub mod survey;
 
+pub use cells::{CellKey, CellObservation, Cells, Level, Quality};
 pub use detect::{Candidate, DetectionConfig, Shape};
 pub use plan::{Channel, Hop, PlanError, SurveyPlan};
 pub use survey::{ChannelLevel, Snapshot, Survey, SurveyConfig, SurveyError, Surveyor};

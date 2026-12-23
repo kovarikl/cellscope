@@ -66,5 +66,5 @@ take its output. It needs strong carriers. Its BCCH mode also decodes paging and
 of 51 and drop the rest unseen.
 
 **Traps.** One channel in the recordings carries two cells. A capture that starts
-between FCCH and SCH loses that SCH burst. Bit order: TS 44.004 is not in the
-register (traceability, note 1).
+between FCCH and SCH loses that SCH burst. Bit order: bit m of
+octet n is d(8(n-1) + m-1), TS 44.004 §7.10 (traceability, note 1).

@@ -14,21 +14,22 @@
 //!   bursts.
 //! - [`coding`]: channel decoding of the synchronisation and broadcast control
 //!   channels.
-//! - [`rr`]: broadcast messages, so far the synchronisation channel
-//!   information.
+//! - [`l2`]: the frame around a broadcast message.
+//! - [`rr`]: broadcast messages: synchronisation channel information and System
+//!   Information, with cell identity, neighbours and selection parameters.
 //! - [`frame`]: TDMA frame numbers.
 //! - [`sync`]: from baseband samples to the identity code and frame number of a
 //!   cell.
 //! - [`bcch`]: from there to the octets of its broadcast blocks.
 //!
-//! Planned, added in their milestones (`docs/development/roadmap.md`): `l2`
-//! (LAPDm Bbis frames, M5) and System Information in `rr` (M5). This crate does not depend on any SDR crate: it consumes sample
-//! buffers, not devices.
+//! This crate does not depend on any SDR crate: it consumes sample buffers, not
+//! devices.
 
 pub mod band;
 pub mod bcch;
 pub mod coding;
 pub mod frame;
+pub mod l2;
 pub mod modulation;
 pub mod phy;
 pub mod rr;

@@ -88,9 +88,8 @@ impl SchInformation {
     /// | 4 | | | | | | | | T3' (low) |
     ///
     /// Bit 1 of each octet comes first: d(0) is bit 1 of octet 1, d(24) is
-    /// bit 1 of octet 4. TS 44.018 refers to TS 44.004 for this order, which
-    /// is not in our register, so it is **UNVERIFIED** in the text. Real
-    /// networks confirm it: see GSM-RR-001 in `docs/standards/traceability.md`.
+    /// bit 1 of octet 4 (TS 44.004 V19.0.0 §7.10). See GSM-RR-001 in
+    /// `docs/standards/traceability.md`.
     ///
     /// # Errors
     ///

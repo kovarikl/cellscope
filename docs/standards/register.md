@@ -14,7 +14,7 @@ server. The title pages of the downloaded PDFs confirm each version.
   messages used for cell identity have been stable for many releases. The
   newest complete release gives the most corrected text, and later releases
   only add features (EC-GSM-IoT, VAMOS, etc.) that Cellscope ignores.
-- Rel-19 is the newest release for which all nine GSM documents have a
+- Rel-19 is the newest release for which all ten GSM documents have a
   published version (19.0.0, uploaded 2025-10-14). The 3GPP `latest/` tree
   also lists Rel-20 and Rel-21 directories, but no 45/44-series Rel-20
   versions appeared in the archive listings on 2026-12-21.
@@ -40,6 +40,7 @@ copyright terms allow downloading but do not grant a right to redistribute.
 | TS 45.005 | 19.0.0 | GSM/EDGE Radio transmission and reception | [ETSI TS 145 005 V19.0.0](https://www.etsi.org/deliver/etsi_ts/145000_145099/145005/19.00.00_60/ts_145005v190000p.pdf) | 2 Frequency bands and channel arrangement (band list, Tables 2-1/2-2); 6 Receiver characteristics | **Implemented (M0):** band edges and fixed ARFCN designation in `cellscope-gsm::band`. M2+: receiver reference performance for test design. |
 | TS 45.008 | 19.0.0 | GSM/EDGE Radio subsystem link control | [ETSI TS 145 008 V19.0.0](https://www.etsi.org/deliver/etsi_ts/145000_145099/145008/19.00.00_60/ts_145008v190000p.pdf) | 6 Idle mode tasks (6.2 cell selection measurements, 6.6.1 monitoring of level and BSIC); 8.1 RXLEV (8.1.4 range); 8.2.4 RXQUAL range | M2/M6: what "signal strength" means in GSM terms. Cellscope reports *relative* levels (uncalibrated receiver); RXLEV mapping only after calibration. |
 | TS 45.010 | 19.0.0 | GSM/EDGE Radio subsystem synchronization | [ETSI TS 145 010 V19.0.0](https://www.etsi.org/deliver/etsi_ts/145000_145099/145010/19.00.00_60/ts_145010v190000p.pdf) | 3.1 Timing state; 4 Timing of transmitted signals; 5.1 Frequency source (BTS accuracy) | M3: timing model, BTS frequency accuracy bounds for offset search ranges. |
+| TS 44.004 | 19.0.0 | GSM/EDGE Layer 1; General Requirements *(from the ETSI cover page)* | [ETSI TS 144 004 V19.0.0](https://www.etsi.org/deliver/etsi_ts/144000_144099/144004/19.00.00_60/ts_144004v190000p.pdf) | 7.10 Order of bit transmission | M3 (SCH) and M4 (BCCH): which bit of an octet is d(0). Added 2026-12-23. |
 | TS 44.006 | 19.0.0 | Mobile Station - Base Station System (MS - BSS) interface; Data Link (DL) layer specification | [ETSI TS 144 006 V19.0.0](https://www.etsi.org/deliver/etsi_ts/144000_144099/144006/19.00.00_60/ts_144006v190000p.pdf) | 5 Frame structure (frame formats, fill bits); 5.5/6.6–6.7 Length indicator; 8.3 Unacknowledged information transfer | M5: LAPDm framing of BCCH blocks (Bbis format, length indicator, fill octets). |
 | TS 44.018 | 19.0.0 | Mobile radio interface layer 3 specification; GSM/EDGE Radio Resource Control (RRC) protocol | [ETSI TS 144 018 V19.0.0](https://www.etsi.org/deliver/etsi_ts/144000_144099/144018/19.00.00_60/ts_144018v190000p.pdf) | 9.1.31–9.1.36 System Information types 1, 2, 2bis, 2ter, 3, 4; 9.1.30a Synchronization channel information (BSIC, reduced frame number); 9.1.43a SI 13 (presence only); 10.5.2.1b Cell Channel Description; 10.5.2.3 Cell Options (BCCH); 10.5.2.4 Cell Selection Parameters; 10.5.2.11 Control Channel Description; 10.5.2.22 Neighbour Cell Description; 10.5.2.13 Frequency List; 10.5.2.29 RACH Control Parameters | M3 (SCH payload bit order), M5 (SI parsing, neighbour lists, frequency list decoding). |
 | TS 24.008 | 19.5.0 | Mobile radio interface Layer 3 specification; Core network protocols; Stage 3 *(from the ETSI V19.5.0 cover page)* | [ETSI TS 124 008 V19.5.0](https://www.etsi.org/deliver/etsi_ts/124000_124099/124008/19.05.00_60/ts_124008v190500p.pdf) | 10.5.1.1 Cell identity; 10.5.1.3 Location Area Identification (MCC, MNC, LAC encoding) | M5: TS 44.018 §10.5.1 says these IEs are "specified in … 3GPP TS 24.008". Needed for MCC/MNC/LAC/CI. |
@@ -53,7 +54,6 @@ the 3GPP 45-series and 44-series index pages.
 | Spec | Why it may be needed | Status |
 |---|---|---|
 | TS 23.003 Numbering, addressing and identification | Definition of MCC/MNC/LAI/CGI as identifiers (24.008 gives the encoding). | Not reviewed. Add when M5 needs it. |
-| TS 44.004 Layer 1; General requirements | Order of bit transmission. TS 44.018 §9.1.30a (SCH) and TS 44.006 §5.8.2 (BCCH blocks) refer to it. V19.0.0 exists on the ETSI server (seen 2026-12-22, 0.5 MB). | **Proposed**, needs the owner's approval. Until then the order is confirmed by real signals and Osmocom's decoder only (traceability, note 1). |
 | TS 45.008 Annex / TS 45.005 §6 reference sensitivity | Choosing SNR levels for robustness tests (M8). | Already in baseline docs; specific clauses not yet reviewed. |
 
 ## Non-standards references

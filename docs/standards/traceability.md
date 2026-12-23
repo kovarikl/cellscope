@@ -30,7 +30,7 @@ Status values: `planned` · `implemented` (code + tests pass) · `validated`
 | GSM-COD-002 | BCCH coding: 184 information bits, Fire code g(D) = (D²³+1)(D¹⁷+D³+1) adding 40 parity bits, 4 tail bits → 228 bits, rate ½ code → 456 bits. | TS 45.003 V19.0.0 §4.1, §4.4 | — | — | planned (M4) |
 | GSM-COD-003 | Interleaving of 456 coded bits over 4 normal bursts. | TS 45.003 V19.0.0 §4.1.4 | — | — | planned (M4) |
 | GSM-L2-001 | LAPDm Bbis frame for BCCH: length indicator, fill octets. | TS 44.006 V19.0.0 §5, §6.6–6.7 | — | — | planned (M5) |
-| GSM-RR-001 | SCH information: BSIC (NCC, BCC) and reduced TDMA frame number bit layout; frame number from T1, T2, T3'. | TS 44.018 V19.0.0 §9.1.30a (PDF page 244); TS 45.010 V19.0.0 §4 i) (page 11) | `cellscope_gsm::rr::sch` | `rr::sch::tests` (GSM-SCH-HAND-2), `coding::sch::tests` (GSM-SCH-AIR-1), `tests/recordings.rs` | validated on real signals, see note 1 |
+| GSM-RR-001 | SCH information: BSIC (NCC, BCC) and reduced TDMA frame number bit layout; frame number from T1, T2, T3'. | TS 44.018 V19.0.0 §9.1.30a (PDF page 244); TS 44.004 V19.0.0 §7.10 (page 52); TS 45.010 V19.0.0 §4 i) (page 11) | `cellscope_gsm::rr::sch` | `rr::sch::tests` (GSM-SCH-HAND-2), `coding::sch::tests` (GSM-SCH-AIR-1), `tests/recordings.rs` | validated on real signals, see note 1 |
 | GSM-RR-002 | System Information 3: Cell Identity, LAI, control channel description, cell options, selection parameters. | TS 44.018 V19.0.0 §9.1.35 | — | — | planned (M5) |
 | GSM-RR-003 | System Information 4: LAI, cell selection parameters. | TS 44.018 V19.0.0 §9.1.36 | — | — | planned (M5) |
 | GSM-RR-004 | System Information 1: Cell Channel Description. | TS 44.018 V19.0.0 §9.1.31, §10.5.2.1b | — | — | planned (M5) |
@@ -40,10 +40,11 @@ Status values: `planned` · `implemented` (code + tests pass) · `validated`
 | GSM-CN-002 | Cell identity encoding. | TS 24.008 V19.5.0 §10.5.1.1 | — | — | planned (M5) |
 | GSM-MEAS-001 | Relative signal level reporting; RXLEV mapping only with calibration. | TS 45.008 V19.0.0 §8.1 | relative levels: `cellscope_scanner::survey`, `detect` (dBFS, dB above floor); no RXLEV | `tests/survey.rs` | relative levels implemented; RXLEV not planned without calibration |
 
-Note 1 (GSM-RR-001): TS 44.018 §9.1.30a gives the fields but refers to TS 44.004
-for the order in which bits are sent. TS 44.004 is not in the register, so the
-order (bit 1 of each octet first) is **UNVERIFIED in the text**. Real cells
-confirm it: frame numbers count correctly over an hour, which fixes T1, T2 and
-T3', and the BCC equals the training sequence code of the BCCH, as TS 45.002
-§5.2.3 requires. Osmocom's decoder packs the bits into octets in the same order
-and gives the same BSICs.
+Note 1 (GSM-RR-001): TS 44.018 §9.1.30a gives the fields and refers to TS 44.004
+for the order in which bits are sent. §7.10 there: bit m of octet n is
+d(8(n-1) + m-1), so bit 1 of each octet comes first. It gives the same formula
+for whole octets (BCCH) and for other block sizes (the 25 bits of the SCH). For
+the latter it names TS 45.003 clause 5, although the SCH is in clause 4.7. Real
+cells confirm the order: frame numbers count correctly over an hour, the BCC
+equals the training sequence code of the BCCH, as TS 45.002 §5.2.3 requires, and
+Osmocom's decoder gives the same BSICs.

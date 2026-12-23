@@ -16,6 +16,9 @@ V19.0.0, and TS 24.008 at V19.5.0, read from the ETSI PDF publications. The
 full register, with URLs and checksums, is `docs/standards/register.md`. Code
 cites the 3GPP number, version and clause.
 
+Addition (2026-12-23, approved by the owner): TS 44.004 V19.0.0, of the same
+release, for the order of bit transmission.
+
 ## Consequences
 
 - Clause numbers in code and docs are stable references for review.

@@ -11,7 +11,7 @@ M7 must not start until the owner gives the go-ahead.
 | M6 acceptance criterion | Status | Evidence |
 |---|---|---|
 | Full scan of a recording produces the expected cell set | met | `tests/scan_recordings.rs` (opt-in): scans of three sets of 18 recordings give all 16, 16 and 17 cells of M4 with equal bursts, blocks and messages. One more cell in the third: one burst and a decoded block |
-| Cancellation latency within the documented bound | met for files and test sources | `a_blocked_source_can_be_cancelled`: below 300 ms with a source that blocks for its whole timeout. Recordings: 18 ms at most in 30 trials ([benchmarks](../testing/benchmarks.md)). Not measured on a receiver |
+| Cancellation latency within the documented bound | met | `a_blocked_source_can_be_cancelled`: below 300 ms with a source that blocks for its whole timeout. Recordings: 18 ms at most in 30 trials ([benchmarks](../testing/benchmarks.md)). RTL-SDR: 382 ms at most in 10 trials, mostly the uninterruptible 200 ms for tuning |
 | Bounded memory under slow consumers | met | `a_slow_consumer_neither_blocks_nor_loses_cells`; two captures per scan; 127 MB resident for a whole band |
 | No lifecycle or cell event loss | met | the same test, and the unit tests of `scan::event` |
 | Worker panic becomes `Failed` | met | `a_panicking_worker_ends_the_scan_with_what_was_found`, `a_panic_of_the_processing_thread_ends_the_scan` |
@@ -35,7 +35,8 @@ M7 must not start until the owner gives the go-ahead.
 - M6, `cellscope-scanner`: `scan::start` runs a `ScanPlan` on three threads and
   gives events, state, spectra and a `ScanResult`; single pass or continuous,
   pause, cancellation. `cells` combines receptions into observations. Decisions:
-  [ADR 0011](../adr/0011-scan-pipeline.md). Example: `scan`.
+  [ADR 0011](../adr/0011-scan-pipeline.md). Examples: `scan`
+  for recordings, `live_scan` in `cellscope-cli` for the RTL-SDR.
 - M6, `cellscope-gsm`: `rr::neighbours` merges types 2, 2bis and 2ter.
 - Public repository: security policy, issue forms, pull request template,
   monthly Dependabot updates, a README for new users. A code of
@@ -56,6 +57,7 @@ decision, 2026-12-22; the repository is public).
 |---|---|
 | All steps of `scripts/check.sh` | pass — 214 tests, and 9 opt-in ones not run by it |
 | Scans of recordings (M6) | equal to M4, see above. With candidates only: 14 of 16, 16 of 16 and 15 of 17 cells |
+| Live scans (M6) | V4, whole E-GSM band: 14 cells in 32.7 s from the candidates, 15 in 68.9 s from all channels; no samples lost; all known from earlier recordings ([hardware.md](hardware.md)) |
 | Scan tests repeated (M6) | 40 of 40 runs pass |
 | Mutation checks (M6) | 22 deliberate defects: 17 found at once. Of the other 5, new tests find 4; a change of the code made the last impossible |
 | System Information against Wireshark (M5) | 72 invented messages in Git, 6000 local, 50 received: no difference; 19 long lists not comparable |
@@ -83,8 +85,8 @@ None.
 - Scan: two cells with the same channel and BSIC are told apart by their location
   area or cell identity, or if received at the same time. Without these they are
   counted as one.
-- Scan: starting and stopping the source cannot be interrupted, so they add to the
-  cancellation latency. On the RTL-SDR a restart takes 0.27 s.
+- Scan: tuning and closing the source cannot be interrupted. Cancelling a scan on
+  the RTL-SDR takes up to 0.4 s.
 - Scan: cells are never removed from a continuous scan; see `last_seen`.
 - Neighbour lists: whether a cell sends type 2ter is not known, because the rest
   octets of type 3 are not parsed. A list may be incomplete without saying so.
@@ -115,8 +117,9 @@ None.
 
 ## Unverified assumptions
 
-- A complete scan works on a live receiver: time per hop, losses and cancellation
-  there were not measured. No live test was made in M6.
+- Live scans were made with one receiver, in one place and on one day. No
+  independent tool confirmed their cells (M7). A receiver unplugged during a scan
+  was not tried; `MockSource` stands in for it.
 - The rule for merging neighbour lists rests on the text of TS 44.018 and invented
   messages; type 2bis was never received.
 - `Continuous` mode was tested for a few passes only, not for hours (M8).

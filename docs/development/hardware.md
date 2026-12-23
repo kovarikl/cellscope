@@ -150,6 +150,24 @@ tested for 60 s without loss.
 
 Linux; runs longer than 60 s; other receivers; HF and VHF inputs.
 
+**Complete scans** (M6, 2026-12-23, antenna and location not recorded). E-GSM 900,
+2.4 MS/s, gain 40.2 dB, one scan of the candidates and one of all channels, some
+minutes apart. No samples were lost, not even while all channels were decoded.
+
+| | Candidates | All channels |
+|---|---|---|
+| Duration | 32.7 s | 68.9 s |
+| Cells | 14 | 15 |
+| with cell identity | 12 | 13 |
+| BCCH blocks decoded | 94 of 122 | 90 of 126 |
+
+13 cells are in both. Every cell was known from the earlier recordings, with the same
+BSIC on the same channel. For 12 of them the cell identity and location area could be
+compared with the recordings of M3: all equal. Cancellation:
+[benchmarks](../testing/benchmarks.md). No other receiver or program was run at the
+same time, so this is not an independent confirmation. The lists are in
+`fixtures/local/m6-live/`, not in Git.
+
 **Synchronisation on live signals** (M3, 2026-12-23, antenna and location not
 recorded). E-GSM 900 in 18 captures of 2 s at 2.4 MS/s, gain 40.2 dB, no samples
 dropped, decoded right after recording. 17 cells on 16 channels gave between 5

@@ -43,10 +43,11 @@ pushing or publishing anything.
 **Interface from M6.** `ScanConfig::plan` and `scan::start`;
 `crates/cellscope-scanner/examples/scan.rs` is a complete consumer in 90 lines.
 
-**Never run on a receiver.** The scanner was tested on recordings and synthetic
-sources only. Start with a live scan. Unknown there: the time per hop, the
-cancellation latency (restarting the stream takes 0.27 s and cannot be
-interrupted), and whether samples are lost while the processing thread is busy.
+**Live scans work.** `crates/cellscope-cli/examples/live_scan.rs` scans with the V4:
+33 s for the candidates of E-GSM 900, 69 s for all channels, no samples lost
+([hardware.md](hardware.md)). Its cells match earlier recordings, but no other
+program has confirmed a live scan; that is the acceptance criterion of M7.
+Cancelling takes up to 0.4 s, because tuning cannot be interrupted.
 
 **Replay.** A `SigMfSource` can be tuned only to the frequencies it holds.
 `tests/support/recordings.rs` joins one file per hop into a source; `replay` needs
@@ -60,4 +61,4 @@ a published recording with committed output. A result from real recordings
 identifies cells, so use a synthetic recording, or ask the owner.
 
 **Defaults to decide.** Candidates only (default) misses some weak cells; `All`
-finds them and takes about six times as long on recordings.
+finds them and takes about twice as long live.

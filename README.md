@@ -14,8 +14,9 @@ relative signal levels.
 > Cellscope finds GSM carriers, synchronises to their cells (BSIC, frame number),
 > decodes the blocks of the broadcast control channel and parses their System
 > Information. One library call scans a band and reports its cells; the command
-> for it comes next. Complete scans have been tested on recordings only. There are no releases, and the library APIs will change. See
-> the [project state](docs/development/project-state.md) and the
+> for it comes next. It has been tested on recordings and live. There are no
+> releases, and the library APIs will change. See the
+> [project state](docs/development/project-state.md) and the
 > [roadmap](docs/development/roadmap.md).
 
 What works today:
@@ -69,10 +70,11 @@ output identifies cells and so the place of the recording; do not publish it:
 cargo run --release -p cellscope-scanner --example synchronise -- fixtures/local/test
 ```
 
-Or scan E-GSM 900 in a set of recordings, one per centre frequency; the output is as
-sensitive:
+Or scan the whole band for cells, live or in a set of recordings with one centre
+frequency each; the output is as sensitive:
 
 ```sh
+cargo run --release -p cellscope-cli --features rtlsdr --example live_scan -- egsm900 40
 cargo run --release -p cellscope-scanner --example scan -- fixtures/local/*.sigmf-meta
 ```
 

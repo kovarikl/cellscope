@@ -296,7 +296,7 @@ fn panic_message(panic: &(dyn Any + Send)) -> String {
 impl ScanHandle {
     /// Ends the scan early. Returns at once; [`ScanEvent::Finished`] follows
     /// after a read timeout of 100 ms at most, the time the source needs to
-    /// start or stop, and one step of computing
+    /// tune, start, stop and close, and one step of computing
     /// (`docs/testing/benchmarks.md`). Calling it again does nothing.
     pub fn cancel(&self) {
         self.commands.cancel.store(true, Ordering::SeqCst);

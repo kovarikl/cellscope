@@ -31,7 +31,7 @@ flowchart LR
 
 | Thread | Owns | Blocks on |
 |---|---|---|
-| Acquisition | the device (`IqSource` is `Send`, not shared) | the next job; the device, 100 ms at most per read; the source's own start and stop |
+| Acquisition | the device (`IqSource` is `Send`, not shared) | the next job; the device, 100 ms at most per read; the source while it tunes, starts and stops |
 | Processing | DSP and GSM state | the next capture |
 | Control | the plan, the captures not under way | one queue: results, panics and wake-ups for commands |
 | Frontend | its own UI state | whatever its runtime wants; never on the IQ path |
@@ -71,8 +71,9 @@ the candidates ([benchmarks](../testing/benchmarks.md)).
    lock, so a frontend never sees a half-updated cell list. It has the number of
    the last event it includes.
 7. **Cancellation.** Every loop checks a shared flag. The bound is one read
-   timeout (100 ms), plus the source's own start or stop, plus one step of
-   computing. Cancelling twice does nothing. The scan ends with
+   timeout (100 ms), plus the time the source needs to tune, start, stop and close, plus
+   one step of computing. With an RTL-SDR: up to 0.4 s, most of it for tuning
+   ([benchmarks](../testing/benchmarks.md)). Cancelling twice does nothing. The scan ends with
    `Finished(Cancelled)` and partial results.
 8. **Pause** takes effect between captures, after at most two hops under way.
 9. **Cleanup.** Dropping the handle cancels the scan and waits for its threads. The

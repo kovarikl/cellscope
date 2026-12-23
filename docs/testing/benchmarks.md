@@ -5,8 +5,8 @@ Only measured numbers. Add machine, toolchain, commit and command to each set.
 ## 2026-12-23, M6: complete scans
 
 Apple M1 Pro, macOS 27.2, Rust 1.100.1, release build. Source: recordings, which
-deliver as fast as they are read, so these are computing times. A live scan also
-takes the time to receive; that was not measured.
+deliver as fast as they are read, so these are computing times. Live scans are at
+the end of this section.
 
 Cost of each step, four recordings of 2 s at 2.4 MS/s, ten channels each, seconds
 of one core per channel and second of signal (temporary program, not in Git):
@@ -30,7 +30,7 @@ The two captures take 77 MB of it.
 Cancelling a scan of all channels at 30 moments, from the call to the last event:
 median 3.3 ms, longest 18.1 ms; with other tests running, 3.7 ms and 29.6 ms.
 Reading a file does not block. A source that blocks adds up to 100 ms, and its own
-start and stop:
+tuning, start, stop and closing:
 `cargo test --release -p cellscope-scanner --test scan_recordings cancel -- --ignored --nocapture`.
 
 Cells found among the candidates only, compared with all channels:
@@ -42,6 +42,19 @@ Cells found among the candidates only, compared with all channels:
 | `m3-live`, 2 s | 17 | 29 | 15 | 5, 0 |
 
 These 17 are the cells known from M4; both scans of `m3-live` find one more.
+
+Live, RTL-SDR Blog V4 at 40.2 dB, 2.4 MS/s, E-GSM 900 in 18 hops, one run each:
+`cargo run --release -p cellscope-cli --features rtlsdr --example live_scan -- egsm900 40.2 [--all]`.
+
+| Channels decoded | Survey | Whole scan | Samples lost | Largest resident memory | Cells |
+|---|---|---|---|---|---|
+| 25 candidates in 12 hops | 5.8 s | 32.7 s | 0 | 132 MB | 14 |
+| all 174 in 18 hops | 5.7 s | 68.9 s | 0 | 131 MB | 15 |
+
+Cancelling a live scan at ten moments between 0.1 and 9.6 s: 56 to 382 ms, median
+259 ms. The receiver takes about 200 ms to tune, 4 ms to start, 1 to 8 ms to stop
+and 37 ms to close (15 restarts, temporary program); none of this can be
+interrupted.
 
 ## 2026-12-23, M4: BCCH blocks
 

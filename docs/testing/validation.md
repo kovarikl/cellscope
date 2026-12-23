@@ -19,6 +19,11 @@ without an entry is not accepted as validation.
 | GSM-SCH-REC-1 | `cellscope-scanner` `tests/recordings.rs::cells_match_the_independent_decoder` (opt-in) | BSIC, frame number, burst time and number of bursts for 9 pairs of recording and carrier | Same script. The values are in `fixtures/local/sch-expected.txt`, not in Git, because they reveal where the recordings were made | same, without `--bits` |
 | GSM-SCH-HAND-1 | `coding::sch::tests::a_hand_computed_block_is_decoded` | Parity bits for d(24) = 1, others 0: 1010001010 | By hand from TS 45.003 V19.0.0 §4.7: D¹⁰ mod g = D⁸+D⁶+D⁵+D⁴+D²+1; adding the required remainder of all ones gives D⁹+D⁷+D³+D | Polynomial division |
 | GSM-SCH-HAND-2 | `rr::sch::tests::fields_are_taken_from_the_figure` | 25 bits with BSIC 5/3, T1 1229, T2 13, T3' 3; FN 1 630 603 | By hand from TS 44.018 V19.0.0 Figure 9.1.30a.1 and the formula in TS 45.010 V19.0.0 §4 i) | 51·((31−13) mod 26) + 31 + 1326·1229 |
+| GSM-BCCH-OSMO-1 | `cellscope-gsm` `coding::bcch::tests` | 2 BCCH blocks: 23 octets and the 4 × 116 coded bits | Encoded by `gsm0503_xcch_encode` of libosmocoding 1.7.0 on 2026-12-23. The octets are invented (one bit set; a counting pattern) and are no message of any cell | `scripts/generate-bcch-vectors.py` in the container below |
+| GSM-INTERLEAVE-1 | `coding::bcch::tests::interleaving_matches_the_printed_table` | 12 of the 114 rows of the interleaving table | Copied from TS 45.003 V19.0.0 Table 1 (PDF page 315). The code uses the formula in §4.1.4 | Read the table |
+| GSM-FIRE-HAND-1 | `coding::bcch::tests::fire_code_remainders_match_hand_computation` | D³⁹, D⁴⁰ and D⁴³ modulo the Fire code generator | By hand from TS 45.003 V19.0.0 §4.1.2: g = D⁴⁰+D²⁶+D²³+D¹⁷+D³+1, so D⁴⁰ = D²⁶+D²³+D¹⁷+D³+1 and D⁴³ is that times D³ | Multiply the two factors; shift by 3 |
+| GSM-TSC-1 | `phy::burst::tests::training_sequences_are_cyclic` | The first ten bits of each training sequence equal the last ten | A property of the printed table (TS 45.002 V19.0.0 Table 5.2.3a), seen by comparing its columns; catches copying errors in 20 of 26 bits. The other six are checked against the separate copy in the test generator | Read the table |
+| GSM-BCCH-REC-1 | `cellscope-scanner` `tests/recordings.rs::broadcast_blocks_match_the_independent_decoder` (opt-in) | 112 BCCH blocks from 22 pairs of recording and carrier | gr-gsm and libosmocoding, see "BCCH against gr-gsm and Osmocom" below. The blocks are in `fixtures/local/bcch-expected.txt`, not in Git, because they identify cells | `scripts/check-bcch-with-grgsm.py` |
 
 ## Checks with external tools
 
@@ -63,11 +68,40 @@ docker run -i --rm --network none -v "$PWD":/w:ro -w /w cellscope-grgsm-check \
     python3 scripts/check-sch-with-grgsm.py <recording.sigmf-meta> <MHz>
 ```
 
+### BCCH against gr-gsm and Osmocom (2026-12-23)
+
+Same container and versions. gr-gsm demodulates and counts frames, `gsm0503_xcch_decode`
+of libosmocoding decodes. The script keeps the synchronisation bursts and frames
+2 to 5 of 51 and drops all others, which may carry paging, on arrival. Run on the
+22 pairs of recording and carrier in which gr-gsm had found synchronisation
+bursts (15 of 2026-12-22, 7 of 2026-12-23; 10 cells). A block is identified by
+recording, carrier, frame number and BSIC.
+
+| Blocks | Count |
+|---|---|
+| Decoded by gr-gsm and Osmocom | 112 (27 different contents) |
+| — same 23 octets in Cellscope | 112 |
+| — different, or not decoded by Cellscope | 0 |
+| Received by gr-gsm, but its bits fail the Fire code | 9; Cellscope decodes all 9 |
+
+In all 66 recordings of the survey band Cellscope decodes 249 of 379 blocks, from
+21 of the 27 pairs of channel and BSIC with at least two synchronisation bursts.
+The 137 blocks beyond the 112 have no independent confirmation; they passed the
+40 bit check of the Fire code.
+
+```sh
+docker run -i --rm --network none -v "$PWD":/w:ro -w /w cellscope-grgsm-check \
+    python3 scripts/check-bcch-with-grgsm.py <recording.sigmf-meta> <MHz> > fixtures/local/reference.txt
+cargo run --release -p cellscope-scanner --example synchronise -- -b <recording> > fixtures/local/cellscope.txt
+python3 scripts/compare-bcch.py fixtures/local/reference.txt fixtures/local/cellscope.txt
+```
+
+The last command prints counts only. The two files identify cells.
+
 ## Planned validation sources
 
 | For | Candidate independent source | Notes |
 |---|---|---|
-| BCCH Fire code + decoding (M4) | Known-good BCCH blocks decoded by gr-gsm/Osmocom from a shared recording; their 23-byte L2 payloads become golden vectors | Record tool version and command line |
 | SI parsing (M5) | Hex dumps of SI messages from a real recording decoded by Wireshark (GSMTAP) | Wireshark dissector is independent of our code |
 | Live cell identity (M7) | Compare with an independent tool on the same capture, and/or the network's public information | Never use subscriber data |
 

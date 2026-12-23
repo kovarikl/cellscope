@@ -2,6 +2,40 @@
 
 Only measured numbers. Add machine, toolchain, commit and command to each set.
 
+## 2026-12-23, M4: BCCH blocks
+
+Apple M1 Pro, macOS 27.2, Rust 1.100.1. Synthetic carrier at 2.4 MS/s, 400 trials
+per line, each with other octets, noise, timing and BSIC, and one
+synchronisation burst before the block:
+`cargo test --release -p cellscope-gsm --test broadcast -- --ignored --nocapture`.
+No trial gave wrong octets.
+
+| Es/N0 | SCH decoded | Block decoded |
+|---|---|---|
+| 0 dB | 87.5 % | 25.8 % |
+| 1 dB | 98.8 % | 71.5 % |
+| 2 dB | 99.8 % | 94.8 % |
+| 3 dB | 99.8 % | 99.0 % |
+| 4 dB to 40 dB | 100 % | 100 % |
+
+A block without a decoded SCH burst counts as lost. Also 100 %: offsets of ±5 and
+±15 kHz at 8 dB; an echo as strong as the first path after 0.5, 1, 1.5, 2 and 4
+symbols at 12 dB. The channel is constant during a burst; fading was not
+simulated.
+
+Choices that were measured:
+
+| Variant | Blocks at 1 dB | at 2 dB | Equal echo after 4 symbols, 12 dB | Recordings |
+|---|---|---|---|---|
+| **Position from the SCH as it is, 5 taps** | **286** | **379** | **400** | **249 of 379** |
+| Position searched ±1 symbol | 272 | 368 | 400 | 246 |
+| searched ±2 symbols | 268 | 368 | 400 | 247 |
+| searched ±2 symbols, 4 taps | 312 | 390 | 85 | not measured |
+| searched ±2 symbols, 6 taps | 201 | 346 | 400 | not measured |
+
+Four taps gain about half a decibel without echoes and lose blocks with long
+ones. The number of taps was changed for the SCH too.
+
 ## 2026-12-22, M3: synchronisation
 
 Same machine and toolchain as below. Success rates are properties of the

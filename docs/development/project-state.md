@@ -1,18 +1,18 @@
 # Project state
 
 Snapshot for resuming work without conversation history. Replace stale
-content; do not append a log. Last updated: 2026-12-23 (after M4).
+content; do not append a log. Last updated: 2026-12-23 (after M5).
 
 ## Current milestone
 
-**M4 — Broadcast channel decoding: complete**, merged (pull request 6).
-M5 must not start until the owner gives the go-ahead.
+**M5 — GSM protocol layer: complete** on branch `m5-protocol-layer`, not merged.
+M6 must not start until the owner gives the go-ahead.
 
-| M4 acceptance criterion | Status | Evidence |
+| M5 acceptance criterion | Status | Evidence |
 |---|---|---|
-| 23-octet BCCH payloads from a real recording match an independent decoder byte for byte for all blocks that tool decodes | met | gr-gsm and Osmocom's decoder: 112 blocks, 10 cells, no difference, none missing ([validation.md](../testing/validation.md)) |
-| Fire code rejects corrupted blocks | met | `coding::bcch::tests`: `corrupted_blocks_are_rejected`, `the_fire_code_detects_every_wrong_bit` |
-| Decode rate vs SNR measured on synthetic data and recorded | met | [benchmarks.md](../testing/benchmarks.md): 95 % at 2 dB Es/N0, all of 400 blocks from 4 dB |
+| Parsers validated against independently decoded messages, including 2- and 3-digit MNC | met | TShark 4.0.17: 6072 invented and all 50 different received messages, no difference ([validation.md](../testing/validation.md)). Both MNC lengths are in the invented set |
+| Malformed input never panics (property tests) | met | `tests/system_information.rs`: every length, every value of every octet, 300 000 random messages |
+| Every field traceable | met, one value open | [traceability.md](../standards/traceability.md) GSM-L2-001, GSM-RR-002 to 007, GSM-CN-001/002. The protocol discriminator value is UNVERIFIED |
 
 ## Completed
 
@@ -28,6 +28,8 @@ M5 must not start until the owner gives the go-ahead.
 - M4, `cellscope-gsm`: `bcch::receive` gives the BCCH blocks of a cell as octets
   or a failed check; `coding::bcch`, normal bursts, `sync::cells`. The example
   prints the blocks with `-b`.
+- M5, `cellscope-gsm`: `l2::BbisFrame`, `rr::SystemInformation` (types 1, 2, 2bis,
+  2ter, 3, 4; others by type only), `rr::identity`, `rr::frequency_list`.
 - Public repository: security policy, issue forms, pull request template,
   monthly Dependabot updates, a README for new users. A code of
   conduct is missing: it needs a public contact address from the owner.
@@ -45,13 +47,15 @@ decision, 2026-12-22; the repository is public).
 
 | Check | Result |
 |---|---|
-| All steps of `scripts/check.sh` | pass — 163 tests |
-| Opt-in tests on recordings | pass: 12 carriers detected, 9 pairs of recording and carrier synchronised as by numpy, 112 BCCH blocks as by gr-gsm |
+| All steps of `scripts/check.sh` | pass — 182 tests |
+| System Information against Wireshark (M5) | 72 invented messages in Git, 6000 local, 50 received: no difference; 19 long lists not comparable |
+| Mutation checks (M5) | 25 deliberate defects: 24 found at once; the other, in NCC Permitted, led to a new test that finds it |
+| Opt-in tests on recordings | pass: 12 carriers detected, 9 pairs of recording and carrier synchronised as by numpy, 112 BCCH blocks as by gr-gsm, 50 System Information messages as by Wireshark |
 | BCCH blocks from Osmocom's encoder (invented octets) | 2 of 2 decoded |
 | BCCH in all 66 recordings | 249 of 379 blocks decoded; 137 of them have no independent confirmation |
 | SCH against gr-gsm (M3), 57 pairs of recording and cell | 22 agree, 0 differ, 34 without a result from gr-gsm, 1 where it finds only the other cell |
 | Mutation checks (M4) | 15 deliberate defects, all found. Two others first survived: one led to a better test, one to removing the timing search, which lost blocks |
-| GitHub Actions CI | pass on Linux for M4 (pull request 6). macOS runs on `main` only; its jobs failed there after M3 because GitHub had no runner free |
+| GitHub Actions CI | pass on Linux for M4 (pull request 6); not run for M5 yet. macOS runs on `main` only; its jobs failed there after M3 because GitHub had no runner free |
 | Live reception (2026-12-23, M3) | V4, whole E-GSM band, 18 captures of 2 s: 17 cells synchronised, no samples dropped ([hardware.md](hardware.md)). M4 used these captures as files |
 
 ## Work in progress
@@ -75,6 +79,11 @@ None.
   there is missed. The Fire code detects errors but is not used to correct them.
 - Two cells on one channel with the same BCC and the same timing cannot be told
   apart; a block could be attributed to the wrong one. Not seen so far.
+- System Information: rest octets (GPRS, 3G and LTE neighbours) and the cell
+  broadcast channel of type 4 are not parsed. Types 2, 2bis and 2ter are given
+  separately; nobody merges the neighbour lists yet (M6).
+- Reserved values of CCCH-CONF and DTX are passed on, although a mobile station
+  would ignore the message.
 - Fading was not simulated.
 - About one undecodable burst in 2000 passes the parity check with allowed
   values. Use `same_cell` on several bursts before believing a cell.
@@ -87,6 +96,11 @@ None.
 
 ## Unverified assumptions
 
+- Protocol discriminator 0110 for radio resource messages: TS 44.018 §10.2 refers
+  to TS 24.007, which is not in the baseline. Wireshark and all received messages
+  agree with it.
+- System Information 2bis and lists in the range formats were never received; they
+  rest on invented messages and Wireshark, range 512 also on Annex J.6.
 - The backend works on Linux.
 - The usable passband scales with the sample rate.
 - One channel decodes as a cell in one capture but is absent minutes later; not
@@ -101,10 +115,12 @@ Settled in M3: resampling (ADR 0010).
 
 ## Next recommended task
 
-**M5 — GSM protocol layer** ([roadmap](roadmap.md)).
-Context and a ready-to-use prompt: [handoff-m5.md](handoff-m5.md).
+**M6 — Scanner application layer** ([roadmap](roadmap.md)).
+Context and a ready-to-use prompt: [handoff-m6.md](handoff-m6.md).
 
 ## Decisions requiring owner approval
 
-1. Go-ahead for M5.
-2. A public contact address for a code of conduct.
+1. Go-ahead for M6.
+2. Add TS 24.007 to the baseline (one more PDF from ETSI), to verify the protocol
+   discriminator?
+3. A public contact address for a code of conduct.

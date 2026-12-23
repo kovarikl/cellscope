@@ -53,9 +53,10 @@ An RTL-SDR covers a few MHz at a time; the E-GSM 900 downlink is 35 MHz wide
    This could tell BCCH carriers from others; it is not used yet.
 3. **Dwell:** for each candidate, tune so the carrier is inside the passband
    (offset from DC to avoid the DC spike), and capture long enough to see
-   FCCH, SCH and a complete set of System Information messages. The time
-   needed depends on the SI scheduling in TS 44.018 / TS 45.002 §6.3.1.3 and
-   is to be determined in M5.
+   FCCH, SCH and a complete set of System Information messages. By
+   the schedule in TS 45.002 §6.3.1.3, types 1, 2, 3, 4 and either 2bis or 2ter
+   are sent within 8 multiframes, 1.9 s. If a cell sends both 2bis and 2ter,
+   type 2ter may take 4 such cycles, 7.5 s.
 
 Single-pass mode runs survey + dwell once. Continuous mode repeats and
 updates observations; the scheduler may revisit known cells less often than

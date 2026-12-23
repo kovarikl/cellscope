@@ -55,8 +55,8 @@ no SDR attached.
 | Frequency offset | Synthetic carrier offsets up to the RTL-SDR TCXO bound plus BTS tolerance (TS 45.010 §5.1) (done, ±15 kHz; with the matching sample clock error in M4). | M3 |
 | Timing offset / fractional delay | Synthetic captures with sub-sample delays (done). | M3 |
 | Sample discontinuities | `MockSource` scripts with losses (M1, done); pipeline must re-sync and mark gaps (M6). | M1, M6 |
-| Truncated input | Files cut mid-buffer, mid-burst, mid-message. | M1, M5 |
-| Malformed broadcast messages | Fuzz-style tests (proptest) on RR/L2 parsers: no panics, typed errors. | M5 |
+| Truncated input | Files cut mid-buffer, mid-burst; messages cut at every length (M5, done). | M1, M5 |
+| Malformed broadcast messages | Every value of every octet of the golden messages and 300 000 random messages from a fixed seed: no panics, typed errors (done). | M5 |
 | Device disconnection | `MockSource` disconnects mid-stream (M1, done); hardware test with a person unplugging. | M1, M6 |
 | Cancellation | Conformance suite asserts the latency bound (M1, done). | M1, M6 |
 | Queue saturation | Slow consumer / slow processor mocks; assert bounded memory, counted drops, no event loss for lifecycle events. | M6 |

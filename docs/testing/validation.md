@@ -24,6 +24,11 @@ without an entry is not accepted as validation.
 | GSM-FIRE-HAND-1 | `coding::bcch::tests::fire_code_remainders_match_hand_computation` | D³⁹, D⁴⁰ and D⁴³ modulo the Fire code generator | By hand from TS 45.003 V19.0.0 §4.1.2: g = D⁴⁰+D²⁶+D²³+D¹⁷+D³+1, so D⁴⁰ = D²⁶+D²³+D¹⁷+D³+1 and D⁴³ is that times D³ | Multiply the two factors; shift by 3 |
 | GSM-TSC-1 | `phy::burst::tests::training_sequences_are_cyclic` | The first ten bits of each training sequence equal the last ten | A property of the printed table (TS 45.002 V19.0.0 Table 5.2.3a), seen by comparing its columns; catches copying errors in 20 of 26 bits. The other six are checked against the separate copy in the test generator | Read the table |
 | GSM-BCCH-REC-1 | `cellscope-scanner` `tests/recordings.rs::broadcast_blocks_match_the_independent_decoder` (opt-in) | 112 BCCH blocks from 22 pairs of recording and carrier | gr-gsm and libosmocoding, see "BCCH against gr-gsm and Osmocom" below. The blocks are in `fixtures/local/bcch-expected.txt`, not in Git, because they identify cells | `scripts/check-bcch-with-grgsm.py` |
+| GSM-SI-WS-1 | `cellscope-gsm` `tests/system_information.rs::invented_messages_are_decoded_as_by_wireshark` | 72 System Information messages, 12 of each parsed type, and one message without content for each of 122 other type values, with every field | The octets are **invented** (fixed seed, country codes 001 and 999) and describe no real cell. The fields were decoded by TShark 4.0.17 on 2026-12-23, see "System Information against Wireshark" below. All list formats and 2- and 3-digit MNCs occur | `scripts/check-si-with-tshark.py --invent 72` |
+| GSM-SI-REC-1 | the same file, opt-in | All 50 different messages in the 249 blocks that Cellscope decoded from the 66 recordings; and 6000 more invented ones | Same tool. The expected values are in `fixtures/local/si-expected-*.txt`, not in Git, because the received ones identify cells | same script, blocks on standard input; `--invent 6000` |
+| GSM-SI-HAND-1 | the same file, `fields_that_wireshark_omits` | SI22IND, DN-IND and BS-PA-MFRMS for 8 and 9 multiframes | By hand from TS 44.018 V19.0.0 figures 10.5.2.11.1 and 10.5.2.3.1 and their tables | Read the figures |
+| GSM-LAI-HAND-1 | `rr::identity::tests` | Location areas with 2- and 3-digit MNC, and digits that are not decimal | By hand from TS 24.008 V19.5.0 figure 10.5.3 and §10.5.1.3 | Swap the digits of each octet |
+| GSM-RANGE-J6 | `rr::frequency_list::tests` | A list in range 512 format | Worked example printed in TS 44.018 V19.0.0 Annex J.6 (PDF pages 586–587) | Read the annex |
 
 ## Checks with external tools
 
@@ -98,11 +103,43 @@ python3 scripts/compare-bcch.py fixtures/local/reference.txt fixtures/local/cell
 
 The last command prints counts only. The two files identify cells.
 
+### System Information against Wireshark (2026-12-23)
+
+TShark 4.0.17 (Debian bookworm, 4.0.17-0+deb12u3) in a container without network.
+The script wraps blocks in GSMTAP packets and prints the fields that TShark
+dissects. No Cellscope code is involved.
+
+| Messages | Count | Result |
+|---|---|---|
+| Invented, in Git (GSM-SI-WS-1) | 72, and 122 of other types | all fields and types equal |
+| Invented, local | 6000 (1000 per type), and 122 of other types | all fields equal; 19 channel lists not compared |
+| Received, local (GSM-SI-REC-1): types 1, 2, 2ter, 3, 4 and 13 | 50 different (5, 15, 3, 19, 7, 1) | all fields equal; type 13 is only recognised |
+
+27 of the 50 received messages were also decoded from the signal by gr-gsm
+(GSM-BCCH-REC-1). For the other 23, the octets rest on Cellscope alone.
+
+What this does not cover:
+
+- Wireshark cuts long texts, so lists of more than some 70 channels are
+  incomplete there. These are the 19 lists.
+- It does not show SI22IND, DN-IND and the highest bit of BS-PA-MFRMS
+  (GSM-SI-HAND-1 instead), and has no names for the message types 0x01, 0x43,
+  0x44, 0x45, 0x47 and 0x4f (unit test from Table 10.4.1 instead).
+- No type 2bis was received, and no list in a range format.
+
+```sh
+printf 'FROM debian:bookworm-slim\nRUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends tshark python3\n' | docker build -t cellscope-tshark-check -
+docker run -i --rm --network none -v "$PWD":/w:ro -w /w cellscope-tshark-check \
+    python3 -I scripts/check-si-with-tshark.py --invent 72 > fixtures/golden/system-information-wireshark.txt
+docker run -i --rm --network none -v "$PWD":/w:ro -w /w cellscope-tshark-check \
+    python3 -I scripts/check-si-with-tshark.py < fixtures/local/cellscope.txt > fixtures/local/si-expected-recorded.txt
+cargo test -p cellscope-gsm --test system_information -- --include-ignored
+```
+
 ## Planned validation sources
 
 | For | Candidate independent source | Notes |
 |---|---|---|
-| SI parsing (M5) | Hex dumps of SI messages from a real recording decoded by Wireshark (GSMTAP) | Wireshark dissector is independent of our code |
 | Live cell identity (M7) | Compare with an independent tool on the same capture, and/or the network's public information | Never use subscriber data |
 
 ## External tools policy

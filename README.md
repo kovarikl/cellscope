@@ -10,12 +10,12 @@ GSM carriers, synchronise to them, decode the publicly broadcast System
 Information, and report ARFCN, BSIC, MCC/MNC/LAC/Cell ID, neighbour cells and
 relative signal levels.
 
-> **Status: early development, M4 (broadcast channel decoding) complete.**
-> Cellscope finds GSM carriers, synchronises to their cells (BSIC, frame number)
-> and decodes the blocks of the broadcast control channel. It does not interpret
-> their messages yet, so it cannot name a network or cell. There are no
-> releases, and the library APIs will change. See the
-> [project state](docs/development/project-state.md) and the
+> **Status: early development, M5 (GSM protocol layer) complete.**
+> Cellscope finds GSM carriers, synchronises to their cells (BSIC, frame number),
+> decodes the blocks of the broadcast control channel and parses their System
+> Information. These are library functions; a scan that combines them and lists
+> cells comes next. There are no releases, and the library APIs will change. See
+> the [project state](docs/development/project-state.md) and the
 > [roadmap](docs/development/roadmap.md).
 
 What works today:
@@ -25,6 +25,8 @@ What works today:
 - Surveying a band and ranking carrier candidates
 - Synchronising to cells in recordings and decoding their broadcast blocks,
   checked against gr-gsm
+- Parsing System Information 1, 2, 2bis, 2ter, 3 and 4: network, location area and
+  cell identity, neighbour lists, selection parameters; checked against Wireshark
 - GSM band and ARFCN tables from 3GPP TS 45.005, with a CLI to query them
 
 Cellscope only receives. It does not transmit, impersonate base stations,

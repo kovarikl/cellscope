@@ -12,6 +12,9 @@ Add versions in root `[workspace.dependencies]`; crates use
 `foo.workspace = true`. Prefer `default-features = false` plus explicit
 features. Run `cargo deny check` and `cargo tree -d` (duplicates) after.
 
+Dependabot proposes updates monthly (`.github/dependabot.yml`) and security
+fixes at once. Review them like any other change, and update the versions below.
+
 ## In use
 
 Data from crates.io on 2026-12-21 and 2026-12-22.

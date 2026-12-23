@@ -14,7 +14,20 @@ everyone, including coding agents.
 - Do not copy code from GPL projects (gr-gsm, Osmocom, …). Cite specs by
   number, version and clause instead.
 
+## Reporting problems
+
+Open an [issue](https://github.com/kovarikl/cellscope/issues) for bugs, ideas
+and questions. Report vulnerabilities privately ([SECURITY.md](SECURITY.md)).
+Issues are public: never post recordings, or channels together with the
+identity codes received on them.
+
+For larger changes, open an issue before you write code, so that scope and
+design can be settled first.
+
 ## Workflow
+
+Fork the repository, work on a branch and open a pull request against `main`.
+Pull requests are squash-merged.
 
 1. Check [project-state](docs/development/project-state.md) and the
    [roadmap](docs/development/roadmap.md) for the active milestone.

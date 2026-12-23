@@ -1,5 +1,8 @@
 # Cellscope
 
+[![CI](https://github.com/kovarikl/cellscope/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kovarikl/cellscope/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Cellscope is a native Rust platform for **passive** cellular radio discovery
 and analysis with software-defined radio receivers. Its first goal is a
 standards-based GSM (2G) cell scanner for the RTL-SDR Blog V4. It will find
@@ -7,12 +10,21 @@ GSM carriers, synchronise to them, decode the publicly broadcast System
 Information, and report ARFCN, BSIC, MCC/MNC/LAC/Cell ID, neighbour cells and
 relative signal levels.
 
-> **Status: M2 (RF observation).** Cellscope finds channels that probably hold a
-> GSM carrier, but does not decode anything yet. What works today: IQ samples
-> from an RTL-SDR Blog V4, SigMF recordings and a synthetic generator through
-> one interface; recording to SigMF; surveying a band and ranking carrier
-> candidates; GSM band/ARFCN tables from 3GPP TS 45.005 and a CLI to query them. See [docs/development/project-state.md](docs/development/project-state.md)
-> and the [roadmap](docs/development/roadmap.md).
+> **Status: early development, M3 (GSM physical layer) complete.** Cellscope
+> finds GSM carriers, synchronises to them and decodes the base station
+> identity code (BSIC) and frame number. It does not decode System Information
+> yet, so it cannot name networks or cells. There are no releases, and the
+> library APIs will change. See the
+> [project state](docs/development/project-state.md) and the
+> [roadmap](docs/development/roadmap.md).
+
+What works today:
+
+- IQ samples from an RTL-SDR Blog V4, SigMF recordings and a synthetic
+  generator through one interface, and recording to SigMF
+- Surveying a band and ranking carrier candidates
+- Synchronising to cells in recordings, checked against gr-gsm
+- GSM band and ARFCN tables from 3GPP TS 45.005, with a CLI to query them
 
 Cellscope only receives. It does not transmit, impersonate base stations,
 identify or track subscribers, intercept private communications, or break
@@ -20,7 +32,12 @@ encryption.
 
 ## Try it
 
+You need [rustup](https://rustup.rs), which installs the pinned Rust version by
+itself. No SDR hardware or driver is needed for the first commands:
+
 ```sh
+git clone https://github.com/kovarikl/cellscope.git
+cd cellscope
 cargo run -p cellscope-cli -- bands
 cargo run -p cellscope-cli -- arfcn 975 --band egsm900
 ```
@@ -40,6 +57,23 @@ cargo run --release -p cellscope-cli --features rtlsdr --example survey -- egsm9
 cargo run --release -p cellscope-cli --example survey -- egsm900 fixtures/local/test
 ```
 
+List the cells that can be decoded in a recording:
+
+```sh
+cargo run --release -p cellscope-scanner --example synchronise -- fixtures/local/test
+```
+
+Only the RTL-SDR Blog V4 on macOS has been tested with real signals. On Linux,
+the code is built and tested without a receiver. See
+[docs/development/hardware.md](docs/development/hardware.md).
+
+## Legal
+
+Radio reception is regulated differently in each country. You are responsible
+for following the law where you use Cellscope. The combination of channels and
+identity codes reveals where a recording was made, so think before you publish
+results or recordings.
+
 ## Layout
 
 The work is split into library crates: `cellscope-core` (shared types),
@@ -57,8 +91,14 @@ scripts/fetch-standards.sh  # download the 3GPP/ETSI baseline (not committed)
 ```
 
 The default build needs no SDR hardware or drivers. Details:
-[docs/development/setup.md](docs/development/setup.md). Contributor and agent
-rules: [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md).
+[docs/development/setup.md](docs/development/setup.md).
+
+## Contributing
+
+Bug reports and pull requests are welcome. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) first; [AGENTS.md](AGENTS.md) holds the rules
+for all contributors, coding agents included. Report vulnerabilities privately
+as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

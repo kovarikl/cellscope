@@ -25,6 +25,9 @@ until the owner gives the go-ahead.
   `coding::sch`, `rr::sch`, `FrameNumber`, `sync`.
 - M3: `synchronise` example in `cellscope-scanner` lists the cells in
   recordings; `scripts/decode-sch.py` does so with numpy only.
+- Public repository: security policy, issue forms, pull request template,
+  monthly Dependabot updates, README at M3. A code of conduct is missing: it
+  needs a public contact address from the owner.
 
 ## Cells decoded in the recordings (observed 2026-12-22)
 

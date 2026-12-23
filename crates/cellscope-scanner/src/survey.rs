@@ -1,14 +1,16 @@
 //! Measuring the level of every channel of a plan.
 
 use core::fmt;
-use std::time::{Duration, Instant};
+use std::sync::atomic::AtomicBool;
+use std::time::Duration;
 
 use cellscope_core::Frequency;
 use cellscope_dsp::{ParameterError, Spectrum, SpectrumEstimator, Window, power_to_db};
 use cellscope_gsm::CHANNEL_SPACING_HZ;
 use cellscope_gsm::modulation::{BOUNDARY_WINDOW_HZ, MEASUREMENT_BANDWIDTH_HZ};
-use cellscope_sdr::{AppliedConfig, GainSetting, IqSource, Sample, SourceError, StreamConfig};
+use cellscope_sdr::{AppliedConfig, GainSetting, IqSource, SourceError, StreamConfig};
 
+use crate::capture::{Capture, Request};
 use crate::plan::{Channel, Hop, SurveyPlan, usable_half_width_hz};
 
 /// Coarsest spectrum that still resolves the parts of a channel.
@@ -16,9 +18,6 @@ const MAX_BIN_WIDTH_HZ: f64 = 10_000.0;
 /// Bins replaced on each side of 0 Hz: a DC offset seen through a Hann window
 /// occupies one, the second is a margin.
 const DC_BINS: f64 = 2.0;
-const READ_SAMPLES: usize = 16_384;
-/// Longest single wait for samples.
-const READ_TIMEOUT: Duration = Duration::from_millis(250);
 
 /// How to receive and analyse each hop.
 #[derive(Debug, Clone, PartialEq)]
@@ -50,6 +49,22 @@ impl Default for SurveyConfig {
             dwell: Duration::from_millis(100),
             fft_size: 2048,
             stall_timeout: Duration::from_secs(2),
+        }
+    }
+}
+
+impl SurveyConfig {
+    /// The request for receiving at `center` for `duration`.
+    pub(crate) fn request(&self, center: Frequency, duration: Duration) -> Request {
+        Request {
+            stream: StreamConfig {
+                center_frequency: center,
+                sample_rate_hz: self.sample_rate_hz,
+                gain: self.gain,
+                correction_ppm: self.correction_ppm,
+            },
+            duration,
+            stall_timeout: self.stall_timeout,
         }
     }
 }
@@ -195,7 +210,7 @@ pub fn survey(
 pub struct Surveyor {
     config: SurveyConfig,
     estimator: SpectrumEstimator,
-    buffer: Vec<Sample>,
+    capture: Capture,
 }
 
 impl Surveyor {
@@ -216,7 +231,7 @@ impl Surveyor {
         Ok(Self {
             config,
             estimator,
-            buffer: vec![Sample::default(); READ_SAMPLES],
+            capture: Capture::default(),
         })
     }
 
@@ -236,19 +251,28 @@ impl Surveyor {
         source: &mut dyn IqSource,
         hop: &Hop,
     ) -> Result<HopMeasurement, SurveyError> {
-        let applied = source.configure(&StreamConfig {
-            center_frequency: hop.center,
-            sample_rate_hz: self.config.sample_rate_hz,
-            gain: self.config.gain,
-            correction_ppm: self.config.correction_ppm,
-        })?;
-        self.estimator.reset();
-        source.start()?;
-        let received = self.receive(source);
-        let stopped = source.stop();
-        let (samples, discontinuities) = received?;
-        stopped?;
+        // Taken out so that it can be analysed; put back to be reused.
+        let mut capture = std::mem::take(&mut self.capture);
+        let request = self.config.request(hop.center, self.config.dwell);
+        let result = capture
+            .record(source, &request, &AtomicBool::new(false))
+            .and_then(|applied| self.analyse(hop, applied, &capture));
+        self.capture = capture;
+        result
+    }
 
+    /// Evaluates a capture of `hop`.
+    pub(crate) fn analyse(
+        &mut self,
+        hop: &Hop,
+        applied: AppliedConfig,
+        capture: &Capture,
+    ) -> Result<HopMeasurement, SurveyError> {
+        self.estimator.reset();
+        for piece in capture.pieces() {
+            self.estimator.gap();
+            self.estimator.push(piece);
+        }
         let mut spectrum = self
             .estimator
             .spectrum(applied.sample_rate_hz)
@@ -264,43 +288,9 @@ impl Surveyor {
             levels,
             snapshot: self.snapshot(&spectrum, applied.center_frequency),
             applied,
-            samples,
-            discontinuities,
+            samples: capture.len(),
+            discontinuities: capture.breaks,
         })
-    }
-
-    /// Feeds the dwell time into the estimator. Returns the number of samples
-    /// and of discontinuities.
-    fn receive(&mut self, source: &mut dyn IqSource) -> Result<(u64, u32), SurveyError> {
-        // Whole milliseconds; more than u64 holds would be 500 million years.
-        let dwell_ms = u64::try_from(self.config.dwell.as_millis()).unwrap_or(u64::MAX);
-        let wanted = dwell_ms.saturating_mul(u64::from(self.config.sample_rate_hz)) / 1000;
-        let timeout = READ_TIMEOUT.min(self.config.stall_timeout);
-        let (mut samples, mut discontinuities) = (0, 0);
-        let mut last_data = Instant::now();
-        while samples < wanted {
-            let size = usize::try_from(wanted - samples)
-                .map_or(self.buffer.len(), |left| left.min(self.buffer.len()));
-            match source.read(&mut self.buffer[..size], timeout) {
-                Ok(info) => {
-                    if info.discontinuity.is_some() {
-                        self.estimator.gap();
-                        discontinuities += 1;
-                    }
-                    self.estimator.push(&self.buffer[..info.samples]);
-                    samples += info.samples as u64;
-                    last_data = Instant::now();
-                }
-                Err(SourceError::EndOfStream) => break,
-                Err(error) if error.is_transient() => {
-                    if last_data.elapsed() >= self.config.stall_timeout {
-                        return Err(SurveyError::Stalled);
-                    }
-                }
-                Err(error) => return Err(error.into()),
-            }
-        }
-        Ok((samples, discontinuities))
     }
 
     fn snapshot(&self, spectrum: &Spectrum, center: Frequency) -> Snapshot {

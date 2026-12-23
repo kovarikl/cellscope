@@ -39,6 +39,7 @@
 //!
 //! Scan handles, events and threads (ADR 0005, 0007) follow in milestone M6.
 
+mod capture;
 pub mod cells;
 pub mod decode;
 pub mod detect;

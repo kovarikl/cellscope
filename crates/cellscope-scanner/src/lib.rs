@@ -41,12 +41,14 @@
 
 mod capture;
 pub mod cells;
+pub mod config;
 pub mod decode;
 pub mod detect;
 pub mod plan;
 pub mod survey;
 
 pub use cells::{CellKey, CellObservation, Cells, Level, Quality};
+pub use config::{ChannelSelection, ConfigError, ScanConfig, ScanMode, ScanPlan};
 pub use detect::{Candidate, DetectionConfig, Shape};
 pub use plan::{Channel, Hop, PlanError, SurveyPlan};
 pub use survey::{ChannelLevel, Snapshot, Survey, SurveyConfig, SurveyError, Surveyor};

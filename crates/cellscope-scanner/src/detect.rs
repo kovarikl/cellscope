@@ -125,6 +125,15 @@ pub fn detect(levels: &[ChannelLevel], config: &DetectionConfig) -> Vec<Candidat
     candidates
 }
 
+/// Level of each channel above its local noise floor, in decibels, whether it is
+/// a candidate or not.
+pub(crate) fn above_floor_db(levels: &[ChannelLevel], config: &DetectionConfig) -> Vec<f64> {
+    levels
+        .iter()
+        .map(|level| power_to_db(level.power / floor(levels, level, config.floor_reach_hz)))
+        .collect()
+}
+
 /// Lower quartile of the powers around a channel, itself included.
 fn floor(levels: &[ChannelLevel], around: &ChannelLevel, reach_hz: u64) -> f64 {
     let hz = around.channel.frequency.as_hz();

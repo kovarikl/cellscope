@@ -53,6 +53,8 @@ Live, RTL-SDR Blog V4 at 40.2 dB, 2.4 MS/s, E-GSM 900 in 18 hops, one run each:
 | 25 candidates in 12 hops | 5.8 s | 32.7 s | 0 | 132 MB | 14 |
 | all 174 in 18 hops | 5.7 s | 68.9 s | 0 | 131 MB | 15 |
 
+With the M7 command line tool, one run each: 30.9 s for 30 candidates, 39.8 s for 39.
+
 Cancelling a live scan at ten moments between 0.1 and 9.6 s: 56 to 382 ms, median
 259 ms. The receiver takes about 200 ms to tune, 4 ms to start, 1 to 8 ms to stop
 and 37 ms to close (15 restarts, temporary program); none of this can be

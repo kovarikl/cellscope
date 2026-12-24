@@ -1,17 +1,20 @@
 # Project state
 
 Snapshot for resuming work without conversation history. Replace stale
-content; do not append a log. Last updated: 2026-12-24 (during M7).
+content; do not append a log. Last updated: 2026-12-24 (after M7).
 
 ## Current milestone
 
-**M7 — CLI and live validation: in progress** on branch `m7-cli`, not pushed. The
-commands are complete; the live validation with the receiver is still to be done.
+**M7 — CLI and live validation: complete** on branch `m7-cli`, not merged. M8 must not
+start until the owner gives the go-ahead.
 
 | M7 acceptance criterion | Status | Evidence |
 |---|---|---|
-| Live scan on the V4 finds cells that an independent method confirms | **open** | needs the receiver |
-| Offline replay reproduces committed expected output exactly | met on macOS arm64 | `tests/cli.rs` compares table, JSON and CSV byte by byte (CLI-REPLAY-1). Linux not run yet |
+| Live scan on the V4 finds cells that an independent method confirms | met | gr-gsm confirms 11 of 17 and 10 of 15 cells of two live scans, and contradicts none; the other 6 are unconfirmed ([validation](../testing/validation.md), [hardware](hardware.md)). Run by the agent with the owner's receiver |
+| Offline replay reproduces committed expected output exactly | met on macOS arm64 | `tests/cli.rs` compares table, JSON and CSV byte by byte (CLI-REPLAY-1). Linux: not run yet, CI will |
+
+The published recording of the demonstration is synthetic (`two-cells`), because a real
+one would show where it was made.
 
 ## Completed
 
@@ -52,11 +55,14 @@ confirms eight cells. Which cell is on which channel is recorded in
 BSICs reveal where a recording was made, so never commit them** (owner
 decision, 2026-12-22; the repository is public).
 
-## Validation status (observed 2026-12-23, macOS 27.2 arm64, Rust 1.100.1)
+## Validation status (observed 2026-12-23 and 2026-12-24, macOS 27.2 arm64, Rust 1.100.1)
 
 | Check | Result |
 |---|---|
-| All steps of `scripts/check.sh` | pass — 214 tests, and 9 opt-in ones not run by it |
+| All steps of `scripts/check.sh` | pass — 242 tests, and 9 opt-in ones not run by it |
+| Opt-in tests on recordings (M7) | 6 of 6 pass |
+| Mutation checks (M7) | 22 deliberate defects in recording, export and CLI, all found |
+| Live scans, `record`, `devices`, Ctrl-C (M7) | V4, as described in [hardware.md](hardware.md) |
 | Scans of recordings (M6) | equal to M4, see above. With candidates only: 14 of 16, 16 of 16 and 15 of 17 cells |
 | Live scans (M6) | V4, whole E-GSM band: 14 cells in 32.7 s from the candidates, 15 in 68.9 s from all channels; no samples lost; all known from earlier recordings ([hardware.md](hardware.md)) |
 | Scan tests repeated (M6) | 40 of 40 runs pass |
@@ -68,17 +74,16 @@ decision, 2026-12-22; the repository is public).
 | BCCH in all 66 recordings | 249 of 379 blocks decoded; 137 of them have no independent confirmation |
 | SCH against gr-gsm (M3), 57 pairs of recording and cell | 22 agree, 0 differ, 34 without a result from gr-gsm, 1 where it finds only the other cell |
 | Mutation checks (M4) | 15 deliberate defects, all found. Two others first survived: one led to a better test, one to removing the timing search, which lost blocks |
-| GitHub Actions CI | pass on Linux for M4 (pull request 6); not run for M6 yet. macOS runs on `main` only; its jobs failed there after M3 because GitHub had no runner free |
+| GitHub Actions CI | pass on Linux for M6 (pull request 8); not run for M7 yet. macOS runs on `main` only; its jobs failed there after M3 because GitHub had no runner free |
 | Live reception (2026-12-23, M3) | V4, whole E-GSM band, 18 captures of 2 s: 17 cells synchronised, no samples dropped ([hardware.md](hardware.md)). M4 used these captures as files |
 
 ## Work in progress
 
-Live validation of M7.
+None.
 
 ## Known blockers
 
-The receiver is needed: live scan, `devices`, `record`, Ctrl-C during a live scan, and
-a comparison with gr-gsm.
+None.
 
 ## Known limitations
 
@@ -119,8 +124,8 @@ a comparison with gr-gsm.
 
 ## Unverified assumptions
 
-- Live scans were made with one receiver, in one place and on one day. No
-  independent tool confirmed their cells (M7). A receiver unplugged during a scan
+- Live scans were made with one receiver, on two days. Six cells of the M7 scans have
+  no independent confirmation. A receiver unplugged during a scan
   was not tried; `MockSource` stands in for it.
 - The rule for merging neighbour lists rests on the text of TS 44.018 and invented
   messages; type 2bis was never received.
@@ -145,11 +150,12 @@ Settled in M7: the CLI decodes the candidates by default, all channels with
 
 ## Next recommended task
 
-Live validation of M7, see above. Then M8, only with the owner's go-ahead.
+**M8 — Robustness and performance** ([roadmap](roadmap.md)).
+Context and a ready-to-use prompt: [handoff-m8.md](handoff-m8.md).
 
 ## Decisions requiring owner approval
 
-1. Push of `m7-cli` and a pull request.
+1. Push of `m7-cli`, a pull request, its merge, and go-ahead for M8.
 2. Add TS 24.007 to the baseline (one more PDF from ETSI), to verify the protocol
    discriminator?
 3. A public contact address for a code of conduct.

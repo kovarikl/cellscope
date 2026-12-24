@@ -153,11 +153,41 @@ With the second carrier 700 Hz off its frequency, gr-gsm decoded no blocks of it
 Cellscope did; probably because the correction of the clock was not in use. The
 committed recording has it at 250 Hz.
 
-## Planned validation sources
+### Live scans against gr-gsm (M7, 2026-12-24)
 
-| For | Candidate independent source | Notes |
+Two live scans with the V4 (17 and 15 cells), and between them a recording of the band
+with `cellscope record`, 4 s per centre frequency. gr-gsm decoded the channels that the
+scans reported from these recordings. A cell counts as confirmed if gr-gsm decodes at
+least two of its synchronisation bursts with correct parity.
+
+| | First scan | Second scan |
 |---|---|---|
-| Live cell identity (M7) | Compare with an independent tool on the same capture, and/or the network's public information | Never use subscriber data |
+| Cells | 17 | 15 |
+| BSIC on this channel confirmed, usual settings | 6 | 6 |
+| with `--sweep` | **11** | **10** |
+| Cell identity, network and location area compared | 6, all equal | 6, all equal |
+| Contradicted | 0 | 0 |
+
+- gr-gsm found no cell on these channels that the scans had missed. Channels without a
+  reported cell were not given to it, so this says nothing about missed cells.
+- Identities were read from gr-gsm's octets by a separate script. All six belong to
+  cells confirmed with the usual settings.
+- `scripts/decode-sch.py` finds 5 cells, all among the 11.
+- The five cells that needed the sweep have 57, 54, 21, 5 and 2 bursts decoded with
+  the best setting. The last one is weak evidence.
+- 6 cells of the first scan are **unconfirmed**. Two of them rest on four or five
+  bursts per scan and no block, a third on many bursts but no block. The other three
+  had decoded blocks. gr-gsm may simply need stronger signals: the usual settings
+  confirmed only cells at least 6 dB above the noise floor, and five of the
+  unconfirmed were below that. This was not examined further.
+- The recordings and the scans were not made at the same moment.
+
+```sh
+target/release/cellscope scan --format json > fixtures/local/m7/scan-1.json
+target/release/cellscope record fixtures/local/m7/band --band egsm900 --duration 4
+docker run -i --rm --network none -v "$PWD":/w:ro -w /w cellscope-grgsm-check \
+    python3 scripts/check-sch-with-grgsm.py --sweep <recording.sigmf-meta> <MHz>...
+```
 
 ## External tools policy
 

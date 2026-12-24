@@ -168,6 +168,24 @@ compared with the recordings of M3: all equal. Cancellation:
 same time, so this is not an independent confirmation. The lists are in
 `fixtures/local/m6-live/`, not in Git.
 
+**The command line tool** (M7, 2026-12-24, antenna and location not recorded). E-GSM
+900, 2.4 MS/s, default gain (applied: 40.2 dB). In this order, within some minutes:
+
+| Command | Observed |
+|---|---|
+| `devices` | name, serial number, tuning range, rates and 29 gains; while a scan runs, the receiver is listed with "could not open interface for exclusive access" |
+| `scan` | 17 cells on 30 channels in 30.9 s, 13 with cell identity, no samples lost |
+| `record --band egsm900 --duration 4` | 18 recordings of 4.00 s, 333 MB, no breaks |
+| `scan` | 15 cells on 39 channels in 39.8 s, all of them also in the first scan |
+| Ctrl-C after 15 s of a scan | ended after 0.13 s with status 130; the 4 cells found so far were printed |
+| Ctrl-C during a recording | status 130; the recording of 1.69 s can be replayed |
+
+11 cells had a cell identity in both scans, each time the same. **Independent
+confirmation**: gr-gsm on the recordings made between the scans confirms 11 of the 17
+cells of the first scan and 10 of the 15 of the second, and contradicts none
+([validation.md](../testing/validation.md)). The lists are in `fixtures/local/m7/`, not
+in Git. Unplugging the receiver during a scan was not tried.
+
 **Synchronisation on live signals** (M3, 2026-12-23, antenna and location not
 recorded). E-GSM 900 in 18 captures of 2 s at 2.4 MS/s, gain 40.2 dB, no samples
 dropped, decoded right after recording. 17 cells on 16 channels gave between 5

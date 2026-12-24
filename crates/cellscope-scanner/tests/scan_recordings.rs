@@ -18,9 +18,6 @@
     reason = "test code"
 )]
 
-#[path = "support/recordings.rs"]
-mod recordings;
-
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -32,7 +29,7 @@ use cellscope_scanner::decode::Messages;
 use cellscope_scanner::{
     ChannelSelection, FinishReason, ScanConfig, ScanEvent, ScanPlan, ScanResult, scan,
 };
-use recordings::Recordings;
+use cellscope_sdr::sigmf::{Recordings, SigMfSource};
 
 /// Sets of 18 recordings, one per hop of the band: name, directory, sample rate.
 const SETS: [(&str, &str, u32); 3] = [
@@ -51,10 +48,10 @@ fn centers_khz() -> impl Iterator<Item = u32> {
 }
 
 fn source((name, directory, _): (&str, &str, u32)) -> Recordings {
-    let paths: Vec<_> = centers_khz()
-        .map(|khz| local(&format!("{directory}{name}-{khz}")))
+    let sources = centers_khz()
+        .map(|khz| SigMfSource::open(local(&format!("{directory}{name}-{khz}"))).unwrap())
         .collect();
-    Recordings::open(&paths).unwrap().unwrap()
+    Recordings::new(sources).unwrap()
 }
 
 fn plan(set: (&str, &str, u32), channels: ChannelSelection, source: &Recordings) -> ScanPlan {

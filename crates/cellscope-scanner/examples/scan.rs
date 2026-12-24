@@ -15,24 +15,22 @@
     reason = "command-line tool"
 )]
 
-#[path = "../tests/support/recordings.rs"]
-mod recordings;
-
 use std::error::Error;
 use std::time::Duration;
 
 use cellscope_gsm::Band;
 use cellscope_scanner::{ChannelSelection, ScanConfig, ScanEvent, scan};
 use cellscope_sdr::IqSource;
-use recordings::Recordings;
+use cellscope_sdr::sigmf::{Recordings, SigMfSource};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let (options, paths): (Vec<String>, Vec<String>) =
         std::env::args().skip(1).partition(|a| a.starts_with('-'));
-    let source = Recordings::open(&paths)?;
-    let (Some(source), true) = (source, options.iter().all(|a| a == "-a")) else {
+    if paths.is_empty() || options.iter().any(|a| a != "-a") {
         return Err("usage: scan [-a] <recording>...".into());
-    };
+    }
+    let sources = paths.iter().map(SigMfSource::open);
+    let source = Recordings::new(sources.collect::<Result<_, _>>()?)?;
     let mut config = ScanConfig::new(vec![Band::EGsm900]);
     if let Some(rate) = source.capabilities().sample_rates_hz.first() {
         config.survey.sample_rate_hz = *rate.start();

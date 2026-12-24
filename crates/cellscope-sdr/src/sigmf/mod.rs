@@ -12,6 +12,7 @@
 
 mod metadata;
 mod reader;
+mod recordings;
 mod writer;
 
 use core::fmt;
@@ -23,6 +24,7 @@ pub use metadata::{
     AutoKeyword, Capture, EXTENSION_VERSION, Extension, Global, Metadata, RecordedGain,
 };
 pub use reader::SigMfSource;
+pub use recordings::Recordings;
 pub use writer::{Description, SigMfWriter};
 
 /// Why a recording cannot be read or written.

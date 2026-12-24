@@ -8,6 +8,7 @@ mod args;
 mod interrupt;
 mod live;
 mod output;
+mod record;
 mod scan;
 
 use std::io::{self, Write};
@@ -107,6 +108,45 @@ fn write_arfcn(arfcn: u16, band: Band, out: &mut impl Write) -> Result<(), Failu
     Ok(())
 }
 
+fn write_devices(devices: &[live::Device], out: &mut impl Write) -> Result<(), Failure> {
+    if devices.is_empty() {
+        let _ = writeln!(io::stderr(), "no receiver found");
+    }
+    for device in devices {
+        let live::Device {
+            index,
+            name,
+            serial,
+            capabilities,
+        } = device;
+        writeln!(out, "{index}: {name}, serial number {serial}")?;
+        let capabilities = match capabilities {
+            Ok(capabilities) => capabilities,
+            Err(error) => {
+                writeln!(out, "   cannot be used: {error}")?;
+                continue;
+            }
+        };
+        let list = |items: Vec<String>| items.join(", ");
+        let tuning = capabilities.tuning.ranges().iter();
+        writeln!(
+            out,
+            "   tuning: {}",
+            list(tuning.map(ToString::to_string).collect())
+        )?;
+        let rates = capabilities.sample_rates_hz.iter();
+        let rates = rates.map(|r| format!("{} - {} Hz", r.start(), r.end()));
+        writeln!(out, "   sample rates: {}", list(rates.collect()))?;
+        let gains = capabilities.gain.steps().iter();
+        let mut gains: Vec<_> = gains.map(|gain| format!("{:.1}", gain.as_db())).collect();
+        if capabilities.gain.automatic() {
+            gains.push("auto".to_owned());
+        }
+        writeln!(out, "   gains in dB: {}", list(gains))?;
+    }
+    Ok(())
+}
+
 /// Writes what a scan found, also if it ended early.
 fn write_result(
     result: &ScanResult,
@@ -138,6 +178,12 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<(), Failure> {
             let result = scan::replay(&args, &*interrupt()?)?;
             let report = Report::new(&result).without_times();
             write_result(&result, &report, args.output.format, out)
+        }
+        Command::Devices => write_devices(&live::devices()?, out),
+        Command::Record(args) => {
+            let mut receiver = live::open(args.receiver.device)?;
+            let source = receiver.source.as_mut();
+            record::run(&args, &receiver.name, source, &*interrupt()?, out)
         }
         Command::Bands => Ok(write_bands(out)?),
         Command::Arfcn { arfcn, band } => write_arfcn(arfcn, band.into(), out),

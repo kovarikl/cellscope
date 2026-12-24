@@ -134,17 +134,25 @@ fn what_cannot_be_scanned_is_explained() {
     assert!(overlap.contains("overlap"), "{overlap}");
     // Usage errors have the status of clap.
     assert_eq!(cellscope(&["replay"]).status.code(), Some(2));
-    assert_eq!(
-        cellscope(&["scan", "--gain", "loud"]).status.code(),
-        Some(2)
-    );
+    let usage: [&[&str]; 4] = [
+        &["scan", "--gain", "loud"],
+        &["record", "x"],
+        &["record", "--band", "egsm900"],
+        &["record", "x", "--band", "egsm900", "--frequency", "947"],
+    ];
+    for args in usage {
+        assert_eq!(cellscope(args).status.code(), Some(2), "{args:?}");
+    }
 }
 
 #[cfg(not(feature = "rtlsdr"))]
 #[test]
 fn a_build_without_a_driver_says_so() {
-    let message = failure(&["scan"]);
-    assert!(message.contains("--features rtlsdr"), "{message}");
+    let record: &[&str] = &["record", "x", "--frequency", "947"];
+    for args in [&["scan"], &["devices"], record] {
+        let message = failure(args);
+        assert!(message.contains("--features rtlsdr"), "{message}");
+    }
 }
 
 #[test]

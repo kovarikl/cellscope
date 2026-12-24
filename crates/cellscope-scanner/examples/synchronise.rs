@@ -12,7 +12,7 @@
 //! `-b` also lists the BCCH blocks of each cell: frame number of the first burst
 //! and the octets, or `-` if the Fire code check failed. This output identifies
 //! cells: never commit it. Paging is not decoded.
-//! A development tool until `cellscope scan` exists (M7).
+//! A development tool: it shows single bursts, `cellscope replay` the cells.
 
 #![allow(clippy::print_stdout, reason = "command-line tool")]
 

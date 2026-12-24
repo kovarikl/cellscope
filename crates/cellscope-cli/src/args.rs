@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
+use cellscope_core::Frequency;
 use cellscope_gsm::Band;
 use cellscope_sdr::{Gain, GainSetting};
 use clap::{Args, Parser, Subcommand, ValueEnum};
@@ -34,6 +35,16 @@ pub(crate) enum Command {
     /// them like a receiver that can be tuned to each. All need the same sample
     /// rate. The result is the same every time and contains no times.
     Replay(ReplayArgs),
+    /// List the attached receivers with their settings.
+    Devices,
+    /// Record samples with an RTL-SDR to `SigMF` files.
+    ///
+    /// Records one centre frequency, or all that a scan of a band visits, one
+    /// file each. `replay` takes them. The names of the recordings go to stdout.
+    /// Ctrl-C ends the recording early and keeps it.
+    ///
+    /// Recordings reveal where they were made: think before you publish them.
+    Record(RecordArgs),
     /// List GSM bands with a fixed ARFCN designation (3GPP TS 45.005 Table 2-2).
     Bands,
     /// Show the uplink and downlink carrier frequency of an ARFCN.
@@ -72,6 +83,30 @@ pub(crate) struct ReplayArgs {
     pub(crate) selection: SelectionArgs,
     #[command(flatten)]
     pub(crate) output: OutputArgs,
+}
+
+#[derive(Debug, Args)]
+#[command(group = clap::ArgGroup::new("what").required(true).args(["frequency", "band"]))]
+pub(crate) struct RecordArgs {
+    /// Name of the recording without extension. With --band, the centre frequency
+    /// in kHz is appended to it. Existing files are never overwritten.
+    #[arg(value_name = "NAME")]
+    pub(crate) name: PathBuf,
+    /// Centre frequency in MHz.
+    #[arg(long, value_name = "MHZ", value_parser = megahertz)]
+    pub(crate) frequency: Option<Frequency>,
+    /// Record the whole band.
+    #[arg(long, value_enum)]
+    pub(crate) band: Option<BandArg>,
+    /// Seconds to record at each centre frequency. A second takes 4.8 MB at the
+    /// default sample rate.
+    #[arg(long, value_name = "SECONDS", value_parser = seconds, default_value = "2")]
+    pub(crate) duration: Duration,
+    /// Text to store in the recording.
+    #[arg(long, value_name = "TEXT")]
+    pub(crate) description: Option<String>,
+    #[command(flatten)]
+    pub(crate) receiver: ReceiverArgs,
 }
 
 /// How to write the result.
@@ -163,6 +198,18 @@ fn seconds(text: &str) -> Result<Duration, String> {
     Duration::try_from_secs_f64(seconds).map_err(|e| e.to_string())
 }
 
+/// Whole hertz, given in megahertz.
+fn megahertz(text: &str) -> Result<Frequency, String> {
+    let mhz: f64 = text.parse().map_err(|_| "not a number".to_owned())?;
+    if !(0.001..=100_000.0).contains(&mhz) {
+        return Err("not between 0.001 and 100000 MHz".to_owned());
+    }
+    // In range by the check above.
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let hz = (mhz * 1e6).round() as u64;
+    Ok(Frequency::from_hz(hz))
+}
+
 fn gain(text: &str) -> Result<GainSetting, String> {
     if text == "auto" {
         return Ok(GainSetting::Automatic);
@@ -197,6 +244,11 @@ mod tests {
         assert_eq!(gain("auto"), Ok(GainSetting::Automatic));
         for wrong in ["", "x", "-1", "101", "NaN", "inf"] {
             assert!(gain(wrong).is_err(), "{wrong}");
+        }
+        assert_eq!(megahertz("935.2"), Ok(Frequency::from_hz(935_200_000)));
+        assert_eq!(megahertz("947.100001"), Ok(Frequency::from_hz(947_100_001)));
+        for wrong in ["", "x", "0", "-1", "947100000", "NaN"] {
+            assert!(megahertz(wrong).is_err(), "{wrong}");
         }
         assert_eq!(seconds("0.5"), Ok(Duration::from_millis(500)));
         for wrong in ["", "x", "-1", "NaN", "inf"] {

@@ -8,6 +8,8 @@ run() { echo "+ $*"; "$@"; }
 
 run cargo fmt --all -- --check
 run cargo clippy --workspace --all-targets --locked -- -D warnings
+# Without the optional features that the CLI turns on.
+run cargo clippy -p cellscope-scanner --all-targets --locked -- -D warnings
 # Compiles the hardware tests; running them needs a receiver.
 run cargo clippy -p cellscope-rtlsdr --all-targets --features hardware-tests --locked -- -D warnings
 run cargo clippy -p cellscope-cli --all-targets --features rtlsdr --locked -- -D warnings

@@ -28,6 +28,7 @@ scripts/fetch-standards.sh        # downloads the spec PDFs (~17 MB) to docs/sta
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo clippy -p cellscope-rtlsdr --all-targets --features hardware-tests --locked -- -D warnings
+cargo clippy -p cellscope-scanner --all-targets --locked -- -D warnings
 cargo clippy -p cellscope-cli --all-targets --features rtlsdr --locked -- -D warnings
 cargo test --workspace --all-targets --locked
 cargo test --workspace --doc --locked

@@ -24,10 +24,8 @@ flowchart LR
 ```
 
 All crates exist since M2. Not in use yet: `dsp → core`.
-The `cellscope` binary uses the scanner and the backend from M7. Until then only
-its examples do: the scanner is a dev-dependency, and the backend is
-an optional one behind the feature `rtlsdr`, so default builds contain no
-driver.
+The backend is an optional dependency of the CLI behind the feature `rtlsdr`, so
+default builds contain no driver.
 
 ## Rules and their reasons
 
@@ -54,7 +52,8 @@ When a crate is added, add its `wrappers` entry in the same change. An
 
 ## Third-party dependencies
 
-Current (M2): `clap`, `tracing`, `tracing-subscriber` in `cellscope-cli`;
+Current (M7): `clap`, `serde_json`, `signal-hook`, `tracing`, `tracing-subscriber` in
+`cellscope-cli`; `serde` in `cellscope-gsm` and `cellscope-scanner`, optional;
 `num-complex`, `serde`, `serde_json`, `sha2` in `cellscope-sdr`; `num-complex` and `rustfft` in
 `cellscope-dsp`; `rtl-sdr-rs`
 in `cellscope-rtlsdr` only (enforced by a `wrappers` entry). `tracing` will be

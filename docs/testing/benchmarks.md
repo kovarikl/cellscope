@@ -18,7 +18,8 @@ of one core per channel and second of signal (temporary program, not in Git):
 | BCCH blocks | 0.0002 | 0.0008 |
 
 Whole E-GSM 900 band in 18 recordings of 2 s (`m3-live`), nothing else running,
-`/usr/bin/time -l target/release/examples/scan [-a] <recordings>`:
+`/usr/bin/time -l target/release/examples/scan [-a] <recordings>` (since M7:
+`target/release/cellscope replay [--all-channels] <recordings>`):
 
 | Channels decoded | Duration | Largest resident memory | Cells |
 |---|---|---|---|
@@ -44,7 +45,8 @@ Cells found among the candidates only, compared with all channels:
 These 17 are the cells known from M4; both scans of `m3-live` find one more.
 
 Live, RTL-SDR Blog V4 at 40.2 dB, 2.4 MS/s, E-GSM 900 in 18 hops, one run each:
-`cargo run --release -p cellscope-cli --features rtlsdr --example live_scan -- egsm900 40.2 [--all]`.
+`cargo run --release -p cellscope-cli --features rtlsdr --example live_scan -- egsm900 40.2 [--all]`
+(since M7: `cellscope scan [--all-channels]`).
 
 | Channels decoded | Survey | Whole scan | Samples lost | Largest resident memory | Cells |
 |---|---|---|---|---|---|

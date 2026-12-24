@@ -1,7 +1,7 @@
 # Frontend integration
 
-Status: **implemented** in `cellscope-scanner` (ADR 0005, M6), except for
-serialization (M7).
+Status: **implemented** in `cellscope-scanner` (ADR 0005 and 0012, M6 and M7), except
+for the serialization of events.
 
 ## Goal
 
@@ -29,7 +29,7 @@ let result = handle.join();                             // waits; ScanResult
 
 The signatures are in the API documentation (`cargo doc -p cellscope-scanner`), the
 delivery rules in [concurrency.md](concurrency.md), a complete consumer in
-`crates/cellscope-scanner/examples/scan.rs`.
+`crates/cellscope-cli/src/scan.rs`.
 
 `Events` has `recv`, `recv_timeout` and `try_iter` and is an iterator, so a UI loop
 can poll it and a thread can block on it. A frontend that does not want events drops
@@ -49,15 +49,13 @@ it.
 
 ## Serialization boundary
 
-Planned for M7.
-
-- Domain and result types derive `serde::{Serialize, Deserialize}` behind an
-  optional `serde` feature (core, gsm vocabulary types, scanner results).
-  Default builds of library crates stay dependency-free.
-- Exported JSON has a top-level `"schema_version"`. CSV exports are flat
-  per-cell rows documented in `docs/` when M7 defines them.
-- Tauri/web frontends serialize events with the same types; no
-  frontend-specific DTOs inside the libraries.
+- `cellscope_scanner::export::Report` is the document for a `ScanResult`, with a
+  `schema_version` ([ADR 0012](../adr/0012-export-format.md)). It implements
+  `serde::Serialize` behind the optional feature `serde`, which also adds it to the
+  message and vocabulary types of `cellscope-gsm`. The CLI writes it as JSON, and its
+  cells as CSV: [output formats](../output-formats.md).
+- Events are not serializable yet. When a frontend needs it, it belongs into the same
+  module; no frontend-specific types inside the libraries.
 
 ## Example: a future Tauri app
 

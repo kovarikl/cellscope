@@ -30,6 +30,7 @@ without an entry is not accepted as validation.
 | GSM-LAI-HAND-1 | `rr::identity::tests` | Location areas with 2- and 3-digit MNC, and digits that are not decimal | By hand from TS 24.008 V19.5.0 figure 10.5.3 and §10.5.1.3 | Swap the digits of each octet |
 | GSM-RANGE-J6 | `rr::frequency_list::tests` | A list in range 512 format | Worked example printed in TS 44.018 V19.0.0 Annex J.6 (PDF pages 586–587) | Read the annex |
 | GSM-SCAN-REC-1 | `cellscope-scanner` `tests/scan_recordings.rs` (opt-in) | For each cell in 54 recordings (three sets of 18 hops): burst count, block counts and latest message of each type | **Not independent:** Cellscope's own output from M4, made by the `synchronise` example without the scanner. It shows that the scan loses and invents nothing; that the results are right rests on GSM-SCH-REC-1, GSM-BCCH-REC-1 and GSM-SI-REC-1. In `fixtures/local/m4-evidence`, not in Git, because it identifies cells | `synchronise -b <recording>` for each |
+| CLI-REPLAY-1 | `cellscope-cli` `tests/cli.rs` | Table, JSON and CSV that `cellscope replay` prints for `fixtures/synthetic/two-cells` | Printed by Cellscope, 2026-12-23, and compared with the parameters of the generator; the signal also with gr-gsm, see below. Levels and fit rest on Cellscope alone | A regression test of the whole program, not of conformance |
 
 ## Checks with external tools
 
@@ -136,6 +137,21 @@ docker run -i --rm --network none -v "$PWD":/w:ro -w /w cellscope-tshark-check \
     python3 -I scripts/check-si-with-tshark.py < fixtures/local/cellscope.txt > fixtures/local/si-expected-recorded.txt
 cargo test -p cellscope-gsm --test system_information -- --include-ignored
 ```
+
+### The synthetic recording against gr-gsm (2026-12-23)
+
+gr-gsm 1.0.0 in the container described above, on `two-cells` and on a version of 3 s
+from the same generator (not in Git). Both programs see the same signal, so this
+checks that generator and receiver do not share a mistake.
+
+| Recording | Bursts of the SCH, per cell | BCCH blocks |
+|---|---|---|
+| `two-cells` | 5 of 5: BSIC and frame number as generated | 4 of 4: octets as generated |
+| 3 s | 63 of 63 | 13 of 13 per cell |
+
+With the second carrier 700 Hz off its frequency, gr-gsm decoded no blocks of it, while
+Cellscope did; probably because the correction of the clock was not in use. The
+committed recording has it at 250 Hz.
 
 ## Planned validation sources
 

@@ -23,7 +23,8 @@ and an event receiver (`ScanEvent`). Details and delivery semantics:
 Confirmed in M6, with these differences from the first sketch: pause works with
 every source ([ADR 0011](0011-scan-pipeline.md)); devices are enumerated by the
 backends, not by the scanner, which must not know them. The `serde` feature and
-the `schema_version` come with the first export, in M7.
+the `schema_version` came with the first export in M7
+([ADR 0012](0012-export-format.md)).
 
 ## Consequences
 

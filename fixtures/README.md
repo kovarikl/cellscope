@@ -8,6 +8,6 @@ metadata, provenance rules and storage. Summary:
 - `golden/` — independent reference vectors, each listed in
   [docs/testing/validation.md](../docs/testing/validation.md).
 
-`synthetic/ci-tone` is a tiny synthetic tone for CI. Real recordings and PHY
-vectors arrive with later milestones. The golden ARFCN vectors are inline in
+`synthetic/ci-tone` is a tiny synthetic tone for CI, `synthetic/two-cells` a short
+recording of two invented cells. Real recordings are not published. The golden ARFCN vectors are inline in
 `crates/cellscope-gsm/src/band.rs` (GSM-FREQ-GOLDEN-1).

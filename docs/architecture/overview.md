@@ -6,7 +6,7 @@ orchestration are libraries, and every user interface is a thin consumer.
 ```mermaid
 flowchart TB
     subgraph Frontends["Frontends (consumers)"]
-        CLI["cellscope-cli<br/>(M0 skeleton, M7)"]
+        CLI["cellscope-cli<br/>scan · replay · record · devices"]
         FUT["future: TUI · Tauri · native GUI · web dashboard"]
     end
     subgraph App["Application layer"]
@@ -74,7 +74,7 @@ driver out of default builds, and let frontends depend on the scanner alone.
   but it is pure Rust: no command needs a native library or a device.
   Everything up to and including BCCH decoding is testable from files.
 - **Frontend independence.** The scanner exposes commands, a state snapshot
-  and an event stream as plain Rust types (serde follows in M7). See
+  and an event stream as plain Rust types (serde optional). See
   [frontend-integration.md](frontend-integration.md).
 - **Separate data planes.** High-rate IQ flows through recycled captures between
   dedicated threads. Low-rate application events flow through a separate

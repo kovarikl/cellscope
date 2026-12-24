@@ -1,20 +1,17 @@
 # Project state
 
 Snapshot for resuming work without conversation history. Replace stale
-content; do not append a log. Last updated: 2026-12-23 (after M6).
+content; do not append a log. Last updated: 2026-12-24 (during M7).
 
 ## Current milestone
 
-**M6 — Scanner application layer: complete** on branch `m6-scanner`, not merged.
-M7 must not start until the owner gives the go-ahead.
+**M7 — CLI and live validation: in progress** on branch `m7-cli`, not pushed. The
+commands are complete; the live validation with the receiver is still to be done.
 
-| M6 acceptance criterion | Status | Evidence |
+| M7 acceptance criterion | Status | Evidence |
 |---|---|---|
-| Full scan of a recording produces the expected cell set | met | `tests/scan_recordings.rs` (opt-in): scans of three sets of 18 recordings give all 16, 16 and 17 cells of M4 with equal bursts, blocks and messages. One more cell in the third: one burst and a decoded block |
-| Cancellation latency within the documented bound | met | `a_blocked_source_can_be_cancelled`: below 300 ms with a source that blocks for its whole timeout. Recordings: 18 ms at most in 30 trials ([benchmarks](../testing/benchmarks.md)). RTL-SDR: 382 ms at most in 10 trials, mostly the uninterruptible 200 ms for tuning |
-| Bounded memory under slow consumers | met | `a_slow_consumer_neither_blocks_nor_loses_cells`; two captures per scan; 127 MB resident for a whole band |
-| No lifecycle or cell event loss | met | the same test, and the unit tests of `scan::event` |
-| Worker panic becomes `Failed` | met | `a_panicking_worker_ends_the_scan_with_what_was_found`, `a_panic_of_the_processing_thread_ends_the_scan` |
+| Live scan on the V4 finds cells that an independent method confirms | **open** | needs the receiver |
+| Offline replay reproduces committed expected output exactly | met on macOS arm64 | `tests/cli.rs` compares table, JSON and CSV byte by byte (CLI-REPLAY-1). Linux not run yet |
 
 ## Completed
 
@@ -35,9 +32,13 @@ M7 must not start until the owner gives the go-ahead.
 - M6, `cellscope-scanner`: `scan::start` runs a `ScanPlan` on three threads and
   gives events, state, spectra and a `ScanResult`; single pass or continuous,
   pause, cancellation. `cells` combines receptions into observations. Decisions:
-  [ADR 0011](../adr/0011-scan-pipeline.md). Examples: `scan`
-  for recordings, `live_scan` in `cellscope-cli` for the RTL-SDR.
+  [ADR 0011](../adr/0011-scan-pipeline.md). Merged (pull request 8).
 - M6, `cellscope-gsm`: `rr::neighbours` merges types 2, 2bis and 2ter.
+- M7: `cellscope devices | scan | replay | record`. Results as table, JSON and CSV
+  ([formats](../output-formats.md), [ADR 0012](../adr/0012-export-format.md)); Ctrl-C
+  keeps what was found. In the libraries: `sigmf::Recordings`, `sigmf::record`,
+  `cellscope_scanner::export` (feature `serde`). `two-cells` is a committed recording
+  of two invented cells.
 - Public repository: security policy, issue forms, pull request template,
   monthly Dependabot updates, a README for new users. A code of
   conduct is missing: it needs a public contact address from the owner.
@@ -72,11 +73,12 @@ decision, 2026-12-22; the repository is public).
 
 ## Work in progress
 
-None.
+Live validation of M7.
 
 ## Known blockers
 
-None.
+The receiver is needed: live scan, `devices`, `record`, Ctrl-C during a live scan, and
+a comparison with gr-gsm.
 
 ## Known limitations
 
@@ -122,7 +124,8 @@ None.
   was not tried; `MockSource` stands in for it.
 - The rule for merging neighbour lists rests on the text of TS 44.018 and invented
   messages; type 2bis was never received.
-- `Continuous` mode was tested for a few passes only, not for hours (M8).
+- The committed replay output is the same on Linux.
+- `Continuous` mode, which the CLI does not offer, was tested for a few passes only, not for hours (M8).
 - Protocol discriminator 0110 for radio resource messages: TS 44.018 §10.2 refers
   to TS 24.007, which is not in the baseline. Wireshark and all received messages
   agree with it.
@@ -135,19 +138,18 @@ None.
 
 ## Open technical questions
 
-1. Which channels the CLI decodes by default: candidates, or all — M7.
-2. Parallel decoding or a channeliser for scans of all channels — M8.
+1. Parallel decoding or a channeliser for scans of all channels — M8.
 
-Settled in M6: pause for live devices, one selector per carrier (ADR 0011).
+Settled in M7: the CLI decodes the candidates by default, all channels with
+`--all-channels`. Settled in M6: pause for live devices, one selector per carrier (ADR 0011).
 
 ## Next recommended task
 
-**M7 — CLI and live validation** ([roadmap](roadmap.md)).
-Context and a ready-to-use prompt: [handoff-m7.md](handoff-m7.md).
+Live validation of M7, see above. Then M8, only with the owner's go-ahead.
 
 ## Decisions requiring owner approval
 
-1. Merge of M6 and go-ahead for M7.
+1. Push of `m7-cli` and a pull request.
 2. Add TS 24.007 to the baseline (one more PDF from ETSI), to verify the protocol
    discriminator?
 3. A public contact address for a code of conduct.

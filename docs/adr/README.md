@@ -20,6 +20,7 @@ when implemented), **Accepted**, **Open** (needs an owner decision),
 | [0009](0009-rtl-sdr-driver.md) | RTL-SDR driver approach | Accepted |
 | [0010](0010-resampling.md) | Resampling to the GSM symbol rate | Accepted |
 | [0011](0011-scan-pipeline.md) | Scan pipeline and event delivery | Accepted |
+| [0012](0012-export-format.md) | Export format | Accepted |
 
 Template:
 

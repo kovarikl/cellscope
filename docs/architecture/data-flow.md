@@ -1,6 +1,6 @@
 # Data flow
 
-Status: implemented (M1 to M6), except for export to files (M7).
+Status: implemented (M1 to M7).
 
 ## End-to-end pipeline
 
@@ -94,7 +94,7 @@ them and takes about six times the computing.
 
 | Product | Rate | Delivered how |
 |---|---|---|
-| Raw IQ | MS/s | Never leaves the scan. Recording to SigMF is a separate function (M1, CLI in M7). |
+| Raw IQ | MS/s | Never leaves the scan. Recording to SigMF is a separate function (`cellscope_sdr::sigmf::record`, `cellscope record`). |
 | Spectrum snapshots | one per surveyed hop | Latest-value slot; frontends may miss snapshots (by design). |
 | Cell discovered | per cell | Event, never lost. |
 | Cell updated, candidates, progress, warnings | per hop or pass | Event; the latest replaces a waiting one. |

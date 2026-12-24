@@ -8,10 +8,13 @@
 
 use std::fs;
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::time::{Duration, SystemTime};
 
 use cellscope_core::Frequency;
-use cellscope_sdr::sigmf::{Description, Recordings, SigMfError, SigMfSource, SigMfWriter};
+use cellscope_sdr::sigmf::{
+    self, Description, RecordError, Recordings, SigMfError, SigMfSource, SigMfWriter,
+};
 use cellscope_sdr::testing::{MockSource, MockStep};
 use cellscope_sdr::{
     AppliedConfig, ConfigError, Gain, GainSetting, IqSource, ReadInfo, Sample, SampleFormat,
@@ -443,4 +446,86 @@ fn recordings_that_do_not_fit_together_are_rejected() {
         message(vec![open("a"), open("fast")]),
         "the recordings have different sample rates"
     );
+}
+
+/// Samples, breaks and lost samples.
+type RecordedCounts = Result<(u64, u64, u64), RecordError>;
+
+/// Records a scripted source; returns the result and the files left behind.
+fn record_mock(
+    test: &str,
+    script: &[MockStep],
+    ms: u64,
+    cancelled: bool,
+) -> (RecordedCounts, Vec<String>, PathBuf) {
+    let dir = scratch(test);
+    let center = Frequency::from_mhz(947).unwrap();
+    let mut source = MockSource::new(center, script.to_vec());
+    let config = StreamConfig::new(center, MockSource::SAMPLE_RATE_HZ);
+    let result = sigmf::record(
+        &mut source,
+        &config,
+        Duration::from_millis(ms),
+        dir.join("rec"),
+        Description::default(),
+        &AtomicBool::new(cancelled),
+    );
+    // Stopped, whatever happened.
+    let after = source.read(&mut [Sample::default()], Duration::ZERO);
+    assert!(matches!(
+        after,
+        Err(SourceError::InvalidState(_) | SourceError::DeviceLost(_))
+    ));
+    let mut files: Vec<_> = fs::read_dir(&dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    files.sort();
+    let counts = result.map(|r| (r.samples, r.breaks, r.lost_samples));
+    (counts, files, dir.join("rec"))
+}
+
+const BOTH_FILES: [&str; 2] = ["rec.sigmf-data", "rec.sigmf-meta"];
+
+#[test]
+fn a_source_is_recorded_for_the_requested_time() {
+    use MockStep::{Lose, Samples, Stall};
+    let script = [Samples(70_000), Stall, Lose(500), Samples(70_000)];
+    // One millisecond is 1000 samples; only received ones count.
+    let (result, files, path) = record_mock("record_time", &script, 100, false);
+    assert_eq!(result.unwrap(), (100_000, 1, 500));
+    assert_eq!(files, BOTH_FILES);
+    let mut played = SigMfSource::open(path).unwrap();
+    assert!(played.verify_checksum().unwrap());
+    let config = played.default_config();
+    let reads = play(&mut played, &config, 1 << 20);
+    let expected = [(0, 70_000, None), (70_500, 30_000, Some(Some(500)))];
+    assert_eq!(layout(&reads), expected);
+}
+
+#[test]
+fn recordings_can_be_shorter_than_requested() {
+    use MockStep::{Disconnect, Samples, Stall};
+    // The end of a finite source.
+    let (result, files, _) = record_mock("record_end", &[Samples(500)], 100, false);
+    assert_eq!(result.unwrap(), (500, 0, 0));
+    assert_eq!(files, BOTH_FILES);
+    // What came before a failure is kept.
+    let script = [Samples(500), Disconnect];
+    let (result, files, path) = record_mock("record_lost", &script, 100, false);
+    assert!(matches!(
+        result,
+        Err(RecordError::Source(SourceError::DeviceLost(_)))
+    ));
+    assert_eq!(files, BOTH_FILES);
+    let mut played = SigMfSource::open(path).unwrap();
+    let config = played.default_config();
+    assert_eq!(layout(&play(&mut played, &config, 1000)), [(0, 500, None)]);
+    // Nothing leaves nothing behind.
+    let (result, files, _) = record_mock("record_nothing", &[Stall, Disconnect], 100, false);
+    assert!(matches!(result, Err(RecordError::Source(_))));
+    assert!(files.is_empty(), "{files:?}");
+    let (result, files, _) = record_mock("record_cancelled", &[Samples(500)], 100, true);
+    assert!(matches!(result, Err(RecordError::File(_))));
+    assert!(files.is_empty(), "{files:?}");
 }

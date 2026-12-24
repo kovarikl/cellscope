@@ -184,9 +184,12 @@ impl SigMfWriter {
     ///
     /// # Errors
     ///
-    /// [`SigMfError::Io`], or [`SigMfError::Invalid`] if nothing was written.
+    /// [`SigMfError::Io`], or [`SigMfError::Invalid`] if nothing was written. The
+    /// empty data file is removed then.
     pub fn finish(mut self) -> Result<Metadata, SigMfError> {
         if self.written == 0 {
+            // Created by this writer, and empty. If it stays, it does no harm.
+            let _ = std::fs::remove_file(&self.data_path);
             return Err(SigMfError::Invalid("no samples were recorded".to_owned()));
         }
         self.data.flush().map_err(at(&self.data_path))?;

@@ -12,6 +12,7 @@
 
 mod metadata;
 mod reader;
+mod record;
 mod recordings;
 mod writer;
 
@@ -24,6 +25,7 @@ pub use metadata::{
     AutoKeyword, Capture, EXTENSION_VERSION, Extension, Global, Metadata, RecordedGain, format_utc,
 };
 pub use reader::SigMfSource;
+pub use record::{RecordError, Recorded, record};
 pub use recordings::Recordings;
 pub use writer::{Description, SigMfWriter};
 

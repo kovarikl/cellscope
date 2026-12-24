@@ -22,13 +22,17 @@ const POLL: Duration = Duration::from_millis(50);
 /// Scans with a receiver.
 pub(crate) fn live(args: &ScanArgs, interrupted: &AtomicBool) -> Result<ScanResult, String> {
     let receiver = live::open(args.receiver.device)?;
+    tracing::info!(receiver = receiver.name, "opened");
+    run(&live_config(args), receiver.source, interrupted)
+}
+
+fn live_config(args: &ScanArgs) -> ScanConfig {
     let mut config = config(&args.selection);
     config.survey.gain = Some(args.receiver.gain);
     config.survey.correction_ppm = args.receiver.ppm;
     config.survey.sample_rate_hz = args.receiver.sample_rate;
     config.dwell = args.dwell;
-    tracing::info!(receiver = receiver.name, "opened");
-    run(&config, receiver.source, interrupted)
+    config
 }
 
 /// Scans recordings.
@@ -197,12 +201,43 @@ impl Progress {
 mod tests {
     use super::*;
     use crate::args::{Cli, Command};
+    use cellscope_gsm::Band;
+    use cellscope_sdr::{Gain, GainSetting};
     use clap::Parser;
 
     #[test]
     fn both_files_of_a_recording_are_one() {
         let paths = ["a.sigmf-data", "a.sigmf-meta", "b.1", "a"].map(PathBuf::from);
         assert_eq!(base_names(&paths), ["a", "b.1"].map(PathBuf::from));
+    }
+
+    #[test]
+    fn the_options_reach_the_scan() {
+        let config = |options: &str| {
+            let cli = Cli::parse_from(["cellscope", "scan"].into_iter().chain(options.split(' ')));
+            let Command::Scan(args) = cli.command else {
+                unreachable!("scan")
+            };
+            live_config(&args)
+        };
+        let given = config(
+            "--band gsm850 --all-channels --gain 20.7 --ppm -3 --sample-rate 1200000 --dwell 1.5",
+        );
+        assert_eq!(given.bands, [Band::Gsm850]);
+        assert_eq!(given.channels, ChannelSelection::All);
+        let gain = GainSetting::Manual(Gain::from_tenths_db(207));
+        assert_eq!(given.survey.gain, Some(gain));
+        assert_eq!(given.survey.correction_ppm, -3);
+        assert_eq!(given.survey.sample_rate_hz, 1_200_000);
+        assert_eq!(given.dwell, Duration::from_millis(1500));
+        // The defaults are those of the library, with a gain.
+        let default = config("--band egsm900");
+        let library = ScanConfig::new(vec![Band::EGsm900]);
+        assert_eq!(default.channels, library.channels);
+        assert_eq!(default.dwell, library.dwell);
+        assert_eq!(default.survey.sample_rate_hz, library.survey.sample_rate_hz);
+        let gain = GainSetting::Manual(Gain::from_tenths_db(400));
+        assert_eq!(default.survey.gain, Some(gain));
     }
 
     #[test]

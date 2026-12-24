@@ -241,3 +241,34 @@ fn a_recording_that_is_too_slow_is_refused() {
     let message = failure(&["replay", "--format", "json", tone]);
     assert!(message.contains("too low"), "{message}");
 }
+
+#[cfg(unix)]
+#[test]
+fn an_interrupted_scan_prints_what_it_found() {
+    use std::io::{BufRead, BufReader, Read};
+    use std::process::Stdio;
+
+    let mut child = Command::new(env!("CARGO_BIN_EXE_cellscope"))
+        .args(["replay", "--all-channels", "--format", "json"])
+        .arg(TWO_CELLS)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    // The first line comes when the scan starts, long before it ends.
+    let mut stderr = BufReader::new(child.stderr.take().unwrap());
+    let mut line = String::new();
+    stderr.read_line(&mut line).unwrap();
+    assert!(line.contains("scanning"), "{line}");
+    let kill = Command::new("kill")
+        .args(["-INT", &child.id().to_string()])
+        .status();
+    assert!(kill.unwrap().success());
+    let mut rest = String::new();
+    stderr.read_to_string(&mut rest).unwrap();
+    assert!(rest.contains("interrupted"), "{rest}");
+    let output = child.wait_with_output().unwrap();
+    assert_eq!(output.status.code(), Some(130));
+    let result: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(result["status"], "cancelled");
+}

@@ -22,12 +22,7 @@ pub(crate) fn run(
     out: &mut impl Write,
 ) -> Result<(), Failure> {
     for (center, name) in targets(args, source)? {
-        let config = StreamConfig {
-            center_frequency: center,
-            sample_rate_hz: args.receiver.sample_rate,
-            gain: Some(args.receiver.gain),
-            correction_ppm: args.receiver.ppm,
-        };
+        let config = stream_config(args, center);
         let description = Description {
             hw: Some(receiver.to_owned()),
             description: args.description.clone(),
@@ -61,6 +56,15 @@ pub(crate) fn run(
         }
     }
     Ok(())
+}
+
+fn stream_config(args: &RecordArgs, center: Frequency) -> StreamConfig {
+    StreamConfig {
+        center_frequency: center,
+        sample_rate_hz: args.receiver.sample_rate,
+        gain: Some(args.receiver.gain),
+        correction_ppm: args.receiver.ppm,
+    }
 }
 
 /// The centre frequencies and the names of their recordings.
@@ -188,6 +192,21 @@ mod tests {
     }
 
     #[test]
+    fn the_options_reach_the_receiver() {
+        let options = "record x --frequency 947 --gain 20.7 --ppm -3 --sample-rate 1200000";
+        let cli = Cli::parse_from(["cellscope"].into_iter().chain(options.split(' ')));
+        let Command::Record(args) = cli.command else {
+            unreachable!("record")
+        };
+        let center = Frequency::from_mhz(947).unwrap();
+        let mut expected = StreamConfig::new(center, 1_200_000);
+        let gain = cellscope_sdr::Gain::from_tenths_db(207);
+        expected.gain = Some(cellscope_sdr::GainSetting::Manual(gain));
+        expected.correction_ppm = -3;
+        assert_eq!(stream_config(&args, center), expected);
+    }
+
+    #[test]
     fn an_interrupted_recording_is_not_an_error() {
         let dir = scratch("record-interrupted");
         let (result, names) = record(&dir.join("x"), "--band egsm900", true);
@@ -200,10 +219,17 @@ mod tests {
     #[test]
     fn one_frequency_is_recorded_under_the_given_name() {
         let dir = scratch("record-one");
-        let (result, names) = record(&dir.join("y"), "--frequency 947.1 --duration 0.01", false);
+        let (result, names) = record(
+            &dir.join("y"),
+            "--frequency 947.1 --duration 0.01 --description demo",
+            false,
+        );
         assert!(result.is_ok());
         assert_eq!(names, [dir.join("y").to_str().unwrap()]);
         let bytes = std::fs::metadata(dir.join("y.sigmf-data")).unwrap().len();
+        let recording = SigMfSource::open(dir.join("y")).unwrap();
+        let description = recording.metadata().global.description.as_deref();
+        assert_eq!(description, Some("demo"));
         // 10 ms at 2.4 MS/s, 8 bytes per sample.
         assert_eq!(bytes, 24_000 * 8);
         let (result, _) = record(&dir.join("z"), "--frequency 2000", false);

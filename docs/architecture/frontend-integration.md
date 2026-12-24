@@ -1,7 +1,7 @@
 # Frontend integration
 
-Status: **proposed interface** (ADR 0005), implemented in M6. The sketch below
-shows the intended contract, not final signatures.
+Status: **implemented** in `cellscope-scanner` (ADR 0005, M6), except for
+serialization (M7).
 
 ## Goal
 
@@ -12,61 +12,44 @@ without the library knowing about any of them.
 ## Contract
 
 ```rust,ignore
-// cellscope-scanner (M6) — sketch, not final
-pub fn enumerate_devices(backends: &[&dyn DeviceBackend]) -> Vec<DeviceInfo>;
+let mut config = ScanConfig::new(vec![Band::EGsm900]);  // one pass, candidates, 2 s
+config.mode = ScanMode::Continuous { revisit };
+config.survey.gain = gain;                              // and sample rate, correction
 
-pub struct ScanConfig {
-    pub bands: Vec<Band>,          // from cellscope-gsm
-    pub mode: ScanMode,            // SinglePass | Continuous { revisit }
-    pub dwell: DwellPolicy,
-    pub gain: GainSetting,         // Auto | Manual(tenths of dB) within capabilities
-    pub frequency_correction_ppm: Option<f64>,
-}
+// Checks everything against the source; knows the hops, the memory needed and
+// the channels that cannot be received.
+let plan = config.plan(source.capabilities())?;
+let (handle, events) = scan::start(plan, source)?;      // Box<dyn IqSource>
 
-impl ScanConfig {
-    /// Checks the config against a source's declared capabilities and
-    /// returns the plan: tunable bands/ARFCNs and the ones that are not.
-    pub fn plan(&self, caps: &SourceCapabilities) -> Result<ScanPlan, ConfigError>;
-}
-
-pub fn start(plan: ScanPlan, source: Box<dyn IqSource>) -> Result<(ScanHandle, Events), StartError>;
-
-impl ScanHandle {
-    pub fn cancel(&self);                       // idempotent
-    pub fn pause(&self) -> Result<(), Unsupported>;  // file sources only, at first
-    pub fn resume(&self) -> Result<(), Unsupported>;
-    pub fn state(&self) -> ScanSnapshot;        // versioned, consistent
-    pub fn latest_spectrum(&self) -> Option<SpectrumSnapshot>;
-    pub fn join(self) -> ScanResult;            // blocks until finished
-}
-
-pub enum ScanEvent {
-    Started { plan_summary },
-    Progress { phase, fraction, center },         // coalesced
-    CarrierCandidate { arfcn, band, relative_power },
-    CellDiscovered { key, observation },
-    CellUpdated { key, observation },             // may be coalesced
-    Warning { kind, message },                    // recoverable
-    Finished { reason: Completed | Cancelled | Failed(error) },
-}
+handle.cancel();                                        // also pause(), resume()
+handle.state();                                         // consistent snapshot
+handle.latest_spectrum();
+let result = handle.join();                             // waits; ScanResult
 ```
 
-`Events` is a receiver with `recv`, `recv_timeout` and `try_iter`, so a UI
-loop can poll it and a thread can block on it.
+The signatures are in the API documentation (`cargo doc -p cellscope-scanner`), the
+delivery rules in [concurrency.md](concurrency.md), a complete consumer in
+`crates/cellscope-scanner/examples/scan.rs`.
+
+`Events` has `recv`, `recv_timeout` and `try_iter` and is an iterator, so a UI loop
+can poll it and a thread can block on it. A frontend that does not want events drops
+it.
 
 ## Who does what
 
 | Concern | Library (scanner and below) | Frontend |
 |---|---|---|
-| Device enumeration | Backends report `DeviceInfo` + capabilities | Choose a backend and device; construct it |
+| Device enumeration | Backends (not the scanner) list their devices and capabilities | Choose a backend and device; construct it |
 | Validation | `ScanConfig::plan` checks against capabilities | Show errors and untunable bands to the user |
 | Running | Threads, cancellation, backpressure | Keep a handle; send commands |
 | State | Consistent snapshots and ordered events | Render; reconcile by sequence number |
-| Spectrum | Decimated latest-value snapshots | Draw at its own frame rate |
+| Spectrum | Latest-value snapshots, one per surveyed hop | Draw at its own frame rate |
 | Results | `ScanResult` (plain data) | Export JSON/CSV, display, store |
-| Logging | Emit `tracing` events | Install a subscriber |
+| Logging | Report through events and results; no `tracing` in the scanner so far | Install a subscriber |
 
 ## Serialization boundary
+
+Planned for M7.
 
 - Domain and result types derive `serde::{Serialize, Deserialize}` behind an
   optional `serde` feature (core, gsm vocabulary types, scanner results).
@@ -86,7 +69,5 @@ separate, non-default member.
 
 ## Not decided yet
 
-- Whether pause is offered for live devices (pausing a live stream equals
-  discarding samples; may be modelled as "stop acquisition, keep state").
 - Multi-device scans (one plan across several receivers).
 - Remote monitoring transport (out of scope until a frontend needs it).

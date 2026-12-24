@@ -325,8 +325,9 @@ fn losses_and_short_stalls_are_tolerated() {
 #[test]
 fn failures_are_reported_and_stop_the_source() {
     use MockStep::{Disconnect, Lose, Samples, Stall};
-    // Below two stalls; a late wake-up only makes them longer.
+    // A stall lasts one read, 100 ms or longer. Four exceed this in any case.
     let impatient = Duration::from_millis(300);
+    let silence = [Samples(3000), Stall, Stall, Stall, Stall].to_vec();
     // Stopped: configuring again is allowed only then.
     let restartable = |source: &mut MockSource| {
         let config = cellscope_sdr::StreamConfig::new(
@@ -335,7 +336,7 @@ fn failures_are_reported_and_stop_the_source() {
         );
         source.configure(&config).is_ok()
     };
-    let (mut source, result) = measure_mock(vec![Samples(3000), Stall, Stall], impatient);
+    let (mut source, result) = measure_mock(silence, impatient);
     assert!(matches!(result, Err(SurveyError::Stalled)), "{result:?}");
     assert!(restartable(&mut source));
 

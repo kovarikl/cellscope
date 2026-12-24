@@ -10,7 +10,7 @@ flowchart TB
         FUT["future: TUI · Tauri · native GUI · web dashboard"]
     end
     subgraph App["Application layer"]
-        SCN["cellscope-scanner (M2/M6)<br/>scan lifecycle · events · state · results"]
+        SCN["cellscope-scanner<br/>scan lifecycle · events · state · results"]
     end
     subgraph Domain["Signal and protocol layer"]
         GSM["cellscope-gsm<br/>bands · PHY · coding · L2 · RR"]
@@ -47,7 +47,7 @@ flowchart TB
 | `cellscope-rtlsdr` | exists | RTL-SDR backend implementing `IqSource`, device enumeration, capability reporting for V4 (R828D), cancellation-safe reads. Isolates the driver choice (ADR 0009). | Be a default workspace member; leak its types past its API. |
 | `cellscope-dsp` | exists | Generic DSP on `Complex<f32>` buffers: windowed FFT/PSD, frequency shifting, FIR filtering, decimation/resampling, power measurement. No protocol knowledge. | Depend on `cellscope-gsm` or `cellscope-sdr`. |
 | `cellscope-gsm` | exists | All GSM-specific processing: band/ARFCN tables, burst models, GMSK demodulation, FCCH/SCH sync, SCH and BCCH decoding, broadcast frames, System Information 1 to 4 (done). | Depend on SDR crates; decode non-broadcast content. |
-| `cellscope-scanner` | exists: planning, survey, detection; rest M6 | Scan planning from band × device capabilities, device coordination, worker threads, observation aggregation, command/state/event model, structured results. | Depend on a specific backend or UI framework. |
+| `cellscope-scanner` | exists | Scan planning from band × device capabilities, device coordination, worker threads, observation aggregation, command/state/event model, structured results. | Depend on a specific backend or UI framework. |
 | `cellscope-cli` | exists | Argument parsing, logging setup, output formatting (table/JSON/CSV), process lifecycle, choosing and constructing the backend. | Contain DSP, protocol or scan logic. |
 
 ### Why these crate boundaries (and not more)
@@ -74,11 +74,11 @@ driver out of default builds, and let frontends depend on the scanner alone.
   but it is pure Rust: no command needs a native library or a device.
   Everything up to and including BCCH decoding is testable from files.
 - **Frontend independence.** The scanner exposes commands, a state snapshot
-  and an event stream as plain Rust types with optional serde. See
+  and an event stream as plain Rust types (serde follows in M7). See
   [frontend-integration.md](frontend-integration.md).
-- **Separate data planes.** High-rate IQ flows through recycled buffers between
+- **Separate data planes.** High-rate IQ flows through recycled captures between
   dedicated threads. Low-rate application events flow through a separate
-  bounded channel. See [concurrency.md](concurrency.md) and
+  bounded queue. See [concurrency.md](concurrency.md) and
   [data-flow.md](data-flow.md).
 - **Standards traceability.** Every spec-derived element maps to a clause.
   See [../standards/traceability.md](../standards/traceability.md).
@@ -87,4 +87,4 @@ driver out of default builds, and let frontends depend on the scanner alone.
 
 See [../adr/README.md](../adr/README.md). Relevant: ADR 0001 (workspace),
 0002 (SDR abstraction), 0004 (native boundaries), 0005 (frontend interface),
-0007 (concurrency).
+0007 (concurrency), 0011 (scan pipeline).

@@ -1,46 +1,44 @@
 # Concurrency model
 
-Status: **accepted** (ADR 0007). Implemented so far: the acquisition side of
-the RTL-SDR backend (`cellscope-rtlsdr`, M1), which keeps its own USB thread
-and buffer pool behind `IqSource`. The scanner threads arrive in M6.
+Status: **implemented** (ADR 0007, [ADR 0011](../adr/0011-scan-pipeline.md)):
+`cellscope_scanner::scan`. The RTL-SDR backend has one more thread of its own,
+with a buffer pool, behind `IqSource`.
 
 ## Threads
 
 ```mermaid
 flowchart LR
-    subgraph Device["Acquisition thread (one per source)"]
-        RD["IqSource::read(&mut buf)<br/>blocking, bounded timeout"]
+    subgraph Ctl["Control thread"]
+        C["plan passes · select channels · aggregate · emit events"]
     end
-    subgraph Proc["Processing thread(s)"]
-        P["convert · PSD · sync · decode"]
+    subgraph Device["Acquisition thread"]
+        RD["tune · start · read a hop · stop"]
     end
-    subgraph Ctl["Scanner control thread"]
-        C["plan hops · tune · aggregate · emit events"]
+    subgraph Proc["Processing thread"]
+        P["PSD · channel selection · sync · decode"]
     end
     subgraph FE["Frontend (any runtime)"]
         F["UI loop / CLI / async task"]
     end
-    POOL[("buffer pool<br/>fixed N buffers")]
 
-    POOL -- empty buffers --> RD
-    RD -- full buffers (bounded queue) --> P
-    P -- returned buffers --> POOL
-    P -- decode results --> C
-    C -- "events (bounded)" --> F
-    C -- "spectrum (latest-value slot)" --> F
-    F -- "commands (cancel, pause)" --> C
+    C -- "jobs, each with memory for a hop" --> RD
+    RD -- captures --> P
+    P -- "results, memory comes back" --> C
+    C -- "events (coalescing queue)" --> F
+    C -- "state, spectrum (latest value)" --> F
+    F -- "cancel, pause, resume" --> C
 ```
 
 | Thread | Owns | Blocks on |
 |---|---|---|
-| Acquisition | the device handle (`IqSource` is `Send`, not shared) | the device/file read, with a bounded timeout so cancellation is observed promptly |
-| Processing | DSP/GSM state for the current hop | the full-buffer queue |
-| Scanner control | scan plan, aggregated observations, state snapshot | decode results and the command channel |
+| Acquisition | the device (`IqSource` is `Send`, not shared) | the next job; the device, 100 ms at most per read; the source while it tunes, starts and stops |
+| Processing | DSP and GSM state | the next capture |
+| Control | the plan, the captures not under way | one queue: results, panics and wake-ups for commands |
 | Frontend | its own UI state | whatever its runtime wants; never on the IQ path |
 
-The number of processing threads starts at one per source. Parallel decoding
-of several carriers inside one capture is a possible M8 optimisation, only
-after profiling shows a need.
+There is one processing thread. Decoding several carriers of a capture in parallel
+is a possible M8 optimisation; it would help a scan of all channels, not one of
+the candidates ([benchmarks](../testing/benchmarks.md)).
 
 ## Rules
 
@@ -51,49 +49,49 @@ after profiling shows a need.
    libraries to one runtime would force that choice on every frontend.
 2. **The IQ path is never bounded by a consumer.** Raw samples are never sent
    through the application event channel. A slow UI cannot stall acquisition.
-3. **Bounded everything.** The buffer pool has a fixed size; the full-buffer
-   queue holds at most N buffers. When processing falls behind on a live
-   device, the acquisition thread **drops the incoming transfer and counts the
-   gap** (sample-index discontinuity); it does not grow memory. For file
-   sources, the reader blocks instead (no data loss, processing sets the pace).
-4. **Sample-clock time.** Every buffer carries the index of its first sample
-   since stream start. Discontinuities (overruns, retunes) are explicit
-   markers, so sync and decode never silently splice unrelated samples.
+3. **Bounded everything.** Two captures exist per scan, one being received and one
+   being processed; their size follows from the plan. If processing falls behind,
+   the next hop starts later. The stream is stopped between hops, so nothing is
+   lost. Within a hop, a live backend that is not read in time **drops the
+   incoming transfer and counts the gap**; a file source waits.
+4. **Discontinuities are explicit.** A capture remembers where samples were lost.
+   The parts before and after are decoded separately, so sync and decode never
+   splice unrelated samples.
 5. **Event delivery semantics.**
-   - Lifecycle events (started, hop changed, finished, failed) and cell
-     events (discovered, updated) are **lossless and ordered**. They use a
-     bounded channel; if it fills, the control thread **coalesces** pending
-     `CellUpdated` events by cell key (latest wins) instead of blocking the
-     decoder. Lifecycle events are rare enough not to need coalescing.
-   - Progress is coalesced (only the latest matters).
-   - Spectrum snapshots use a single latest-value slot. Missing a snapshot is
-     allowed; seeing a stale one is not (each carries a sequence number).
-6. **Snapshot consistency.** `ScanHandle::state()` returns a cloned,
-   versioned snapshot taken under the control thread's lock, so a frontend
-   never sees a half-updated cell list. Event sequence numbers let a
-   frontend that re-reads the snapshot know which events it already holds.
-7. **Cancellation.** A shared cancel flag (an `Arc<AtomicBool>`-style token)
-   is checked by every loop. `IqSource::read` must return within a documented
-   bound (timeout) so that cancel latency is bounded. Cancel is idempotent and
-   leads to a final `Finished { reason: Cancelled }` event with partial
-   results.
-8. **Cleanup.** Threads are joined when the handle is dropped or the scan
-   ends. Devices are closed by `Drop` on the acquisition thread that owns
-   them. A panic in a worker becomes a `Failed` event, not a hang.
-9. **Errors.** Recoverable problems (one hop timed out, a CRC failure burst,
-   a USB overrun) become `Warning` events and statistics. Unrecoverable ones
-   (device gone, file unreadable) end the scan with `Failed` and keep the
-   partial results.
+   - The start and end of a scan and every `CellDiscovered` are delivered, in
+     order. The scan never waits for the frontend.
+   - Whatever repeats replaces its predecessor if that is still waiting: progress,
+     `PassFinished`, `Paused`/`Resumed`, `CellUpdated` of the same cell, a
+     candidate on the same channel, a warning of the same kind at the same
+     frequency (its counts are added up). An update has everything known about the
+     cell, so nothing is lost. This also bounds the queue.
+   - Spectra use a latest-value slot with a sequence number. Missing one is
+     allowed.
+6. **Snapshot consistency.** `ScanHandle::state()` returns a copy taken under one
+   lock, so a frontend never sees a half-updated cell list. It has the number of
+   the last event it includes.
+7. **Cancellation.** Every loop checks a shared flag. The bound is one read
+   timeout (100 ms), plus the time the source needs to tune, start, stop and close, plus
+   one step of computing. With an RTL-SDR: up to 0.4 s, most of it for tuning
+   ([benchmarks](../testing/benchmarks.md)). Cancelling twice does nothing. The scan ends with
+   `Finished(Cancelled)` and partial results.
+8. **Pause** takes effect between captures, after at most two hops under way.
+9. **Cleanup.** Dropping the handle cancels the scan and waits for its threads. The
+   source is dropped on the acquisition thread before `Finished`. A panic in any
+   thread ends the scan with `Failed`, not a hang.
+10. **Errors.** Lost samples, a stalled hop and a stream that is too short become
+    warnings and statistics. The scan fails if the source fails, if three hops in
+    a row stall, or if a survey could not measure any hop. Partial results are
+    kept.
 
 ## Channel implementation
 
-Decided in M1 (ADR 0007): `std::sync::mpsc::sync_channel` for every queue
-above. `crossbeam-channel` (MIT/Apache-2.0, 0.5.17) is the fallback if
-`select!` over several channels or profiling justifies it.
+`std::sync::mpsc::sync_channel` between the threads of the scan; a mutex and a
+condition variable for the events, because waiting ones have to be replaced
+(ADR 0011).
 
-## Tests this design needs
+## Tests
 
-Cancellation latency with a blocking source; queue saturation (slow consumer,
-slow processing); discontinuity marking; device disconnect mid-read (mock
-source); worker panic → `Failed`; long-run memory stability. See
-[`../testing/strategy.md`](../testing/strategy.md).
+`crates/cellscope-scanner/tests/scan.rs`: cancellation with a blocking source, a
+consumer that reads nothing, lost samples, stalls, a lost device, panics, pause.
+Long runs follow in M8. See [`../testing/strategy.md`](../testing/strategy.md).

@@ -43,7 +43,8 @@ pub struct MockSource {
 }
 
 impl MockSource {
-    /// The mock's only sample rate.
+    /// The mock's only sample rate, unless changed by
+    /// [`Self::with_sample_rate`].
     pub const SAMPLE_RATE_HZ: u32 = 1_000_000;
 
     /// Creates a source fixed at `center` that plays `script`.
@@ -64,6 +65,13 @@ impl MockSource {
             position: 0,
             lost: false,
         }
+    }
+
+    /// Replaces the only sample rate.
+    #[must_use]
+    pub fn with_sample_rate(mut self, sample_rate_hz: u32) -> Self {
+        self.capabilities.sample_rates_hz = vec![sample_rate_hz..=sample_rate_hz];
+        self
     }
 
     /// The value of the sample with this index: I counts up modulo 1024 in

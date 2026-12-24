@@ -1,7 +1,6 @@
 # Data flow
 
-Status: implemented up to SCH decoding (M1 to M3); the rest is **design**.
-Numbers marked UNVERIFIED must be measured before relying on them.
+Status: implemented (M1 to M6), except for export to files (M7).
 
 ## End-to-end pipeline
 
@@ -35,7 +34,7 @@ flowchart LR
 | FCCH / SCH | gsm::phy, gsm::coding | M3 | baseband → frequency offset estimate, burst timing, BSIC, TDMA frame number. |
 | BCCH decode | gsm::bcch (gsm::phy, gsm::coding) | M4 | baseband + SCH results of one cell → 23-octet blocks from frames 2 to 5 of 51, with Fire-code pass/fail. Other frames are not demodulated. |
 | L2/L3 | gsm::l2, gsm::rr | M5 | blocks → typed System Information messages. |
-| Aggregation | scanner | M6 | per-carrier decode results → cell observations (identity, neighbours, level, quality, timestamps, decode statistics). |
+| Aggregation | scanner | M6 | receptions of a channel → one observation per cell (messages, identity, neighbours, level, quality, first and last seen). |
 
 ## Scan strategy with a single narrowband receiver
 
@@ -51,16 +50,26 @@ An RTL-SDR covers a few MHz at a time; the E-GSM 900 downlink is 35 MHz wide
    carrier, tone or broadband. The BCCH carrier transmits in every timeslot,
    with dummy bursts filling idle ones (TS 45.002 §6.5.1, TS 45.008 §7.1).
    This could tell BCCH carriers from others; it is not used yet.
-3. **Dwell:** for each candidate, tune so the carrier is inside the passband
-   (offset from DC to avoid the DC spike), and capture long enough to see
-   FCCH, SCH and a complete set of System Information messages. By
+3. **Dwell:** tune to each hop that has candidates (or, on request, to all), and
+   decode all its selected channels from one capture. By default it lasts 2 s,
+   long enough to see FCCH, SCH and a complete set of System Information messages. By
    the schedule in TS 45.002 §6.3.1.3, types 1, 2, 3, 4 and either 2bis or 2ter
    are sent within 8 multiframes, 1.9 s. If a cell sends both 2bis and 2ter,
    type 2ter may take 4 such cycles, 7.5 s.
 
 Single-pass mode runs survey + dwell once. Continuous mode repeats and
-updates observations; the scheduler may revisit known cells less often than
-it surveys.
+updates observations; a channel decoded less than `revisit` ago is only surveyed.
+
+### Which receptions become a cell
+
+A cell needs two synchronisation bursts that agree, or one and a block that passes
+the Fire code. Bursts alone pass their parity check by chance about once in 2000.
+Receptions belong to the same cell if band, channel and BSIC are equal and no
+location area or cell identity contradicts it; if one does, they are two cells.
+
+Selecting by power misses weak cells: in three sets of recordings, 0 to 2 of 16 or
+17 cells ([benchmarks](../testing/benchmarks.md)). `ChannelSelection::All` finds
+them and takes about six times the computing.
 
 ### Measured survey figures (M2, RTL-SDR Blog V4, macOS)
 
@@ -85,8 +94,8 @@ it surveys.
 
 | Product | Rate | Delivered how |
 |---|---|---|
-| Raw IQ | MS/s | Never leaves the processing pipeline, except optionally to a recorder sink (M1/M7) writing SigMF. |
-| Spectrum snapshots | ≤ a few Hz, decimated bins | Latest-value slot; frontends may miss snapshots (by design). |
-| Carrier candidates, cell discovered/updated | per event | Lossless application event channel. |
-| Progress | coalesced | Event channel, coalesced so it cannot flood. |
-| Final results | once per pass | `ScanResult` value, exportable to JSON/CSV by frontends. |
+| Raw IQ | MS/s | Never leaves the scan. Recording to SigMF is a separate function (M1, CLI in M7). |
+| Spectrum snapshots | one per surveyed hop | Latest-value slot; frontends may miss snapshots (by design). |
+| Cell discovered | per cell | Event, never lost. |
+| Cell updated, candidates, progress, warnings | per hop or pass | Event; the latest replaces a waiting one. |
+| Final results | once | `ScanResult` value, also after cancelling or a failure. |

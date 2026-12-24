@@ -38,7 +38,7 @@ read by `tests/sigmf.rs`.
 its scenes are written in the tests, so no files are needed.
 
 `crates/cellscope-gsm/tests/support` generates a broadcast carrier: TDMA frames
-with FCCH, SCH and BCCH bursts (random octets) in their places on timeslot 0 and
+with FCCH, SCH and BCCH bursts (random octets, or given messages) in their places on timeslot 0 and
 random bursts elsewhere, GMSK as in TS 45.004 §2, a random phase per burst. A `Scene` sets
 sample rate, carrier position, frequency error, delay, Es/N0, one echo, BSIC,
 first frame number and seed. Nothing is stored: the same scene always gives the
@@ -114,6 +114,9 @@ In `fixtures/local/`, `cu8`, 2.4 MS/s, gain 40.2 dB, RTL-SDR Blog V4:
 - `live/m3-live-*`: 2 s each, 2026-12-23, the 18 hops of the E-GSM band.
 - `sch-expected.txt`, `bcch-expected.txt`: results of independent decoders for
   the opt-in tests (GSM-SCH-REC-1, GSM-BCCH-REC-1). They identify cells.
+- `m4-evidence/`: what `examples/synchronise.rs -b` printed for each recording in
+  M4. Expected values of GSM-SCAN-REC-1. They identify cells.
+- `m6-live/`: cells found by live scans in M6. They identify cells.
 - `si-expected-recorded.txt`, `si-expected-invented.txt`: messages with the fields
   that Wireshark decodes (GSM-SI-REC-1). The first identifies cells.
 

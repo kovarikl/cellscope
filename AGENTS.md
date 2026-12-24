@@ -38,7 +38,7 @@ and ask the owner.
 | `crates/cellscope-rtlsdr` | RTL-SDR backend (not a default member). |
 | `crates/cellscope-gsm` | Native GSM implementation. Has its own [`AGENTS.md`](crates/cellscope-gsm/AGENTS.md). |
 | `crates/cellscope-dsp` | Generic DSP: power spectra, frequency shift, FIR, decimation, resampling. |
-| `crates/cellscope-scanner` | Hop planning, band survey, carrier candidates; scan orchestration in M6. |
+| `crates/cellscope-scanner` | Hop planning, band survey, carrier candidates, complete scans (threads, events, cells). |
 | `crates/cellscope-cli` | Thin `cellscope` binary. Presentation only. |
 | `docs/architecture/` | Overview, dependency graph, data flow, concurrency, frontend integration. |
 | `docs/standards/` | Standards register, traceability matrix, local spec copies (git-ignored). |

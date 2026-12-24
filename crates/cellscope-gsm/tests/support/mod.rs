@@ -6,8 +6,8 @@
 //! the other. It is still by the same author: conformance rests on the vectors
 //! in `docs/testing/validation.md`.
 //!
-//! Timeslot 0 carries the real FCCH, SCH and BCCH pattern, with random BCCH
-//! payloads. All other bursts have random bits between their tails. The phase is random for each burst, and
+//! Timeslot 0 carries the real FCCH, SCH and BCCH pattern, with random or given
+//! BCCH payloads. All other bursts have random bits between their tails. The phase is random for each burst, and
 //! the carrier keeps transmitting through the guard periods.
 
 use std::f64::consts::{FRAC_PI_2, TAU};
@@ -49,6 +49,9 @@ pub(crate) struct Scene {
     pub(crate) bsic: u8,
     pub(crate) first_frame: u32,
     pub(crate) seed: u64,
+    /// BCCH payloads for successive 51-multiframes, over and over. Empty:
+    /// random ones.
+    pub(crate) messages: &'static [[u8; 23]],
 }
 
 impl Default for Scene {
@@ -63,6 +66,7 @@ impl Default for Scene {
             bsic: 43,
             first_frame: 51 * 7,
             seed: 1,
+            messages: &[],
         }
     }
 }
@@ -104,6 +108,9 @@ impl Scene {
 
     /// The octets of the BCCH block in the 51-multiframe of `frame`.
     pub(crate) fn payload(&self, frame: u32) -> [u8; 23] {
+        if !self.messages.is_empty() {
+            return self.messages[(frame / 51) as usize % self.messages.len()];
+        }
         let mut random = Random(self.seed ^ u64::from(frame / 51) << 32 ^ 0xBCC4);
         std::array::from_fn(|_| (random.next() >> 56) as u8)
     }

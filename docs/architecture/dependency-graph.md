@@ -25,7 +25,7 @@ flowchart LR
 
 All crates exist since M2. Not in use yet: `dsp → core`.
 The `cellscope` binary uses the scanner and the backend from M7. Until then only
-its `survey` example does: the scanner is a dev-dependency, and the backend is
+its examples do: the scanner is a dev-dependency, and the backend is
 an optional one behind the feature `rtlsdr`, so default builds contain no
 driver.
 

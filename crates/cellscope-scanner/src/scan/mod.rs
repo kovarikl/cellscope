@@ -122,6 +122,20 @@ pub struct ScanResult {
     pub duration: Duration,
 }
 
+impl ScanResult {
+    /// The cells by ascending frequency, then identity code: an order that does
+    /// not depend on how the scan went.
+    #[must_use]
+    pub fn cells_by_frequency(&self) -> Vec<&CellObservation> {
+        let mut cells: Vec<_> = self.cells.iter().collect();
+        cells.sort_by_key(|cell| {
+            let key = cell.key;
+            (cell.channel.frequency, key.bsic.get(), key.index)
+        });
+        cells
+    }
+}
+
 /// Commands from the handle. Sequentially consistent, because the message that
 /// announces a change is left out if others are waiting already.
 #[derive(Debug, Default)]

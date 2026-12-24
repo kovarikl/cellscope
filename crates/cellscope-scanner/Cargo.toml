@@ -15,5 +15,9 @@ cellscope-dsp.workspace = true
 cellscope-gsm.workspace = true
 cellscope-sdr.workspace = true
 
+[dev-dependencies]
+# Expected results in the metadata of a generated recording.
+serde_json.workspace = true
+
 [lints]
 workspace = true

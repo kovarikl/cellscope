@@ -7,6 +7,7 @@ use crate::band::Arfcn;
 /// The BCCH carriers that a cell tells mobile stations to monitor, its
 /// BA (BCCH allocation).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct NeighbourList {
     /// The channels, ascending, each once. As in
     /// [`FrequencyList`](super::frequency_list::FrequencyList), the band of 512

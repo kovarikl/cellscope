@@ -21,7 +21,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 pub use metadata::{
-    AutoKeyword, Capture, EXTENSION_VERSION, Extension, Global, Metadata, RecordedGain,
+    AutoKeyword, Capture, EXTENSION_VERSION, Extension, Global, Metadata, RecordedGain, format_utc,
 };
 pub use reader::SigMfSource;
 pub use recordings::Recordings;

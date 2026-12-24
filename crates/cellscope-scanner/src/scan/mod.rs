@@ -108,6 +108,8 @@ impl From<SurveyError> for ScanError {
 pub struct ScanResult {
     /// How it ended.
     pub reason: FinishReason,
+    /// The bands that were to be scanned.
+    pub bands: Vec<Band>,
     /// The cells in the order of discovery.
     pub cells: Vec<CellObservation>,
     /// Candidates of the last complete survey, strongest first in each band.
@@ -365,6 +367,7 @@ impl ScanHandle {
         };
         ScanResult {
             reason,
+            bands: self.plan.config().bands.clone(),
             cells: state.cells,
             candidates: state.candidates,
             untunable: self.plan.untunable().collect(),

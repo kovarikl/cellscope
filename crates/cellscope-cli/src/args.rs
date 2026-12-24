@@ -58,6 +58,8 @@ pub(crate) struct ScanArgs {
     /// neighbours. Longer times help with weak cells.
     #[arg(long, value_name = "SECONDS", value_parser = seconds, default_value = "2")]
     pub(crate) dwell: Duration,
+    #[command(flatten)]
+    pub(crate) output: OutputArgs,
 }
 
 #[derive(Debug, Args)]
@@ -68,6 +70,26 @@ pub(crate) struct ReplayArgs {
     pub(crate) recordings: Vec<PathBuf>,
     #[command(flatten)]
     pub(crate) selection: SelectionArgs,
+    #[command(flatten)]
+    pub(crate) output: OutputArgs,
+}
+
+/// How to write the result.
+#[derive(Debug, Args)]
+pub(crate) struct OutputArgs {
+    /// Format of the result. JSON has all details, CSV one line per cell.
+    #[arg(long, value_enum, default_value_t = Format::Table)]
+    pub(crate) format: Format,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub(crate) enum Format {
+    /// Columns for reading. Not for other programs: they can change.
+    Table,
+    /// Everything that is known about each cell.
+    Json,
+    /// One line per cell.
+    Csv,
 }
 
 /// What to look for.

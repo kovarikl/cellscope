@@ -41,6 +41,7 @@ pub struct Level {
 
 /// How well a cell was received, over all receptions.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Quality {
     /// Uninterrupted pieces of captures in which the cell was found.
     pub receptions: u64,

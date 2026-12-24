@@ -17,9 +17,10 @@ path = "src/main.rs"
 cellscope-core.workspace = true
 cellscope-gsm.workspace = true
 cellscope-rtlsdr = { workspace = true, optional = true }
-cellscope-scanner.workspace = true
+cellscope-scanner = { workspace = true, features = ["serde"] }
 cellscope-sdr.workspace = true
 clap.workspace = true
+serde_json.workspace = true
 signal-hook.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true

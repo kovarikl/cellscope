@@ -50,6 +50,11 @@ impl Default for DetectionConfig {
 
 /// What the spectrum of a candidate looks like.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize),
+    serde(rename_all = "snake_case")
+)]
 pub enum Shape {
     /// Falls off towards the channel boundaries like a GSM carrier.
     Carrier,

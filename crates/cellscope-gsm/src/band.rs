@@ -27,6 +27,7 @@ pub const CHANNEL_SPACING_HZ: u64 = 200_000;
 /// 512–810 mean different frequencies in DCS 1800 and PCS 1900 (TS 45.005
 /// §2, `BAND_INDICATOR`). Table 2-2 uses values 0..=1023.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Arfcn(u16);
 
 impl Arfcn {
@@ -81,6 +82,14 @@ pub enum Band {
     Dcs1800,
     /// PCS 1900.
     Pcs1900,
+}
+
+/// As [`Band::id`].
+#[cfg(feature = "serde")]
+impl serde::Serialize for Band {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.id())
+    }
 }
 
 /// One contiguous ARFCN run of Table 2-2 with its `Fl(n)` formula:

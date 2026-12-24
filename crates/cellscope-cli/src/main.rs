@@ -14,11 +14,12 @@ use std::io::{self, Write};
 use std::process::ExitCode;
 
 use cellscope_gsm::{Arfcn, Band};
+use cellscope_scanner::export::Report;
 use cellscope_scanner::{FinishReason, ScanResult};
 use clap::Parser;
 use tracing::level_filters::LevelFilter;
 
-use args::{Cli, Command};
+use args::{Cli, Command, Format};
 
 fn init_logging(verbose: u8) {
     let level = match verbose {
@@ -107,8 +108,17 @@ fn write_arfcn(arfcn: u16, band: Band, out: &mut impl Write) -> Result<(), Failu
 }
 
 /// Writes what a scan found, also if it ended early.
-fn write_result(result: &ScanResult, out: &mut impl Write) -> Result<(), Failure> {
-    output::table(result, out)?;
+fn write_result(
+    result: &ScanResult,
+    report: &Report,
+    format: Format,
+    out: &mut impl Write,
+) -> Result<(), Failure> {
+    match format {
+        Format::Table => output::table(result, out)?,
+        Format::Json => output::json(report, out)?,
+        Format::Csv => output::csv(report, out)?,
+    }
     out.flush()?;
     match &result.reason {
         FinishReason::Completed => Ok(()),
@@ -120,8 +130,15 @@ fn write_result(result: &ScanResult, out: &mut impl Write) -> Result<(), Failure
 fn run(cli: Cli, out: &mut impl Write) -> Result<(), Failure> {
     let interrupt = || interrupt::flag().map_err(|e| format!("cannot handle Ctrl-C: {e}"));
     match cli.command {
-        Command::Scan(args) => write_result(&scan::live(&args, &*interrupt()?)?, out),
-        Command::Replay(args) => write_result(&scan::replay(&args, &*interrupt()?)?, out),
+        Command::Scan(args) => {
+            let result = scan::live(&args, &*interrupt()?)?;
+            write_result(&result, &Report::new(&result), args.output.format, out)
+        }
+        Command::Replay(args) => {
+            let result = scan::replay(&args, &*interrupt()?)?;
+            let report = Report::new(&result).without_times();
+            write_result(&result, &report, args.output.format, out)
+        }
         Command::Bands => Ok(write_bands(out)?),
         Command::Arfcn { arfcn, band } => write_arfcn(arfcn, band.into(), out),
     }

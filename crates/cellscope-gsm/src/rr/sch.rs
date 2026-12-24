@@ -9,6 +9,7 @@ use crate::frame::FrameNumber;
 /// It tells neighbouring cells on the same frequency apart. It does not
 /// identify a cell by itself.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Bsic(u8);
 
 impl Bsic {

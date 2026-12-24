@@ -1,0 +1,417 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "error": null,
+  "started": null,
+  "duration_s": null,
+  "bands": [
+    "egsm900"
+  ],
+  "cells": [
+    {
+      "band": "egsm900",
+      "arfcn": 1,
+      "frequency_hz": 935200000,
+      "bsic": 10,
+      "index": 0,
+      "level_dbfs": -13.6,
+      "above_floor_db": 21.0,
+      "offset_hz": 404,
+      "fit": 0.99,
+      "quality": {
+        "receptions": 1,
+        "sync_bursts": 6,
+        "blocks": 2,
+        "blocks_decoded": 2,
+        "messages_rejected": 0
+      },
+      "location_area": {
+        "mcc": "001",
+        "mnc": "00",
+        "lac": 40501
+      },
+      "cell_identity": 57457,
+      "neighbours": {
+        "arfcns": [
+          922,
+          943
+        ],
+        "complete": true
+      },
+      "first_seen_s": null,
+      "last_seen_s": null,
+      "messages": {
+        "type_1": null,
+        "type_2": {
+          "neighbours": {
+            "frequencies": {
+              "format": "range128",
+              "arfcns": [
+                922,
+                943
+              ]
+            },
+            "partial": false,
+            "ba_ind": 0
+          },
+          "ncc_permitted": 95,
+          "access": {
+            "max_retransmissions": 7,
+            "spread_slots": 14,
+            "cell_barred": true,
+            "reestablishment_allowed": true,
+            "emergency_calls_allowed": true,
+            "barred_classes": 49471
+          }
+        },
+        "type_2bis": null,
+        "type_2ter": null,
+        "type_3": {
+          "cell_identity": 57457,
+          "location_area": {
+            "mcc": "001",
+            "mnc": "00",
+            "lac": 40501
+          },
+          "control_channel": {
+            "msc_release_99": true,
+            "attach_detach": false,
+            "access_grant_blocks": 5,
+            "ccch": {
+              "reserved": 3
+            },
+            "type_22_broadcast": false,
+            "cell_bar_qualify_3": 1,
+            "paging_period_multiframes": 6,
+            "periodic_update_decihours": 10
+          },
+          "options": {
+            "dynamic_arfcn_mapping": true,
+            "power_control": true,
+            "uplink_dtx": "allowed",
+            "radio_link_timeout": 28
+          },
+          "selection": {
+            "reselect_hysteresis_db": 2,
+            "ms_txpwr_max_cch": 9,
+            "additional_reselection": false,
+            "new_establishment_causes": false,
+            "rxlev_access_min": 55
+          },
+          "access": {
+            "max_retransmissions": 2,
+            "spread_slots": 10,
+            "cell_barred": true,
+            "reestablishment_allowed": true,
+            "emergency_calls_allowed": true,
+            "barred_classes": 4510
+          }
+        },
+        "type_4": null
+      }
+    },
+    {
+      "band": "egsm900",
+      "arfcn": 4,
+      "frequency_hz": 935800000,
+      "bsic": 53,
+      "index": 0,
+      "level_dbfs": -19.5,
+      "above_floor_db": 15.0,
+      "offset_hz": -251,
+      "fit": 0.96,
+      "quality": {
+        "receptions": 1,
+        "sync_bursts": 6,
+        "blocks": 2,
+        "blocks_decoded": 2,
+        "messages_rejected": 0
+      },
+      "location_area": {
+        "mcc": "001",
+        "mnc": "011",
+        "lac": 27513
+      },
+      "cell_identity": 21158,
+      "neighbours": {
+        "arfcns": [
+          610
+        ],
+        "complete": false
+      },
+      "first_seen_s": null,
+      "last_seen_s": null,
+      "messages": {
+        "type_1": null,
+        "type_2": {
+          "neighbours": {
+            "frequencies": {
+              "format": "range256",
+              "arfcns": [
+                610
+              ]
+            },
+            "partial": true,
+            "ba_ind": 0
+          },
+          "ncc_permitted": 181,
+          "access": {
+            "max_retransmissions": 2,
+            "spread_slots": 14,
+            "cell_barred": true,
+            "reestablishment_allowed": true,
+            "emergency_calls_allowed": false,
+            "barred_classes": 24986
+          }
+        },
+        "type_2bis": null,
+        "type_2ter": null,
+        "type_3": {
+          "cell_identity": 21158,
+          "location_area": {
+            "mcc": "001",
+            "mnc": "011",
+            "lac": 27513
+          },
+          "control_channel": {
+            "msc_release_99": false,
+            "attach_detach": true,
+            "access_grant_blocks": 3,
+            "ccch": {
+              "reserved": 3
+            },
+            "type_22_broadcast": true,
+            "cell_bar_qualify_3": 0,
+            "paging_period_multiframes": 2,
+            "periodic_update_decihours": 7
+          },
+          "options": {
+            "dynamic_arfcn_mapping": true,
+            "power_control": false,
+            "uplink_dtx": "allowed",
+            "radio_link_timeout": 52
+          },
+          "selection": {
+            "reselect_hysteresis_db": 0,
+            "ms_txpwr_max_cch": 18,
+            "additional_reselection": true,
+            "new_establishment_causes": true,
+            "rxlev_access_min": 6
+          },
+          "access": {
+            "max_retransmissions": 1,
+            "spread_slots": 6,
+            "cell_barred": false,
+            "reestablishment_allowed": true,
+            "emergency_calls_allowed": false,
+            "barred_classes": 2903
+          }
+        },
+        "type_4": null
+      }
+    }
+  ],
+  "candidates": [
+    {
+      "band": "egsm900",
+      "arfcn": 1,
+      "frequency_hz": 935200000,
+      "level_dbfs": -13.6,
+      "above_floor_db": 21.0,
+      "shape": "carrier"
+    },
+    {
+      "band": "egsm900",
+      "arfcn": 4,
+      "frequency_hz": 935800000,
+      "level_dbfs": -19.5,
+      "above_floor_db": 15.0,
+      "shape": "carrier"
+    }
+  ],
+  "untunable": [
+    {
+      "band": "egsm900",
+      "arfcns": [
+        975,
+        976,
+        977,
+        978,
+        979,
+        980,
+        981,
+        982,
+        983,
+        984,
+        985,
+        986,
+        987,
+        988,
+        989,
+        990,
+        991,
+        992,
+        993,
+        994,
+        995,
+        996,
+        997,
+        998,
+        999,
+        1000,
+        1001,
+        1002,
+        1003,
+        1004,
+        1005,
+        1006,
+        1007,
+        1008,
+        1009,
+        1010,
+        1011,
+        1012,
+        1013,
+        1014,
+        1015,
+        1016,
+        1017,
+        1018,
+        1019,
+        1020,
+        1021,
+        1022,
+        1023,
+        0,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124
+      ]
+    }
+  ],
+  "statistics": {
+    "captures": 2,
+    "samples": 418000,
+    "breaks": 0,
+    "lost_samples": 0,
+    "failed_hops": 0,
+    "channels_decoded": 2
+  }
+}

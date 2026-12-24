@@ -11,6 +11,7 @@ use cellscope_sdr::Sample;
 
 /// The latest System Information of each parsed type.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Messages {
     /// Channels of the cell.
     pub type_1: Option<Type1>,

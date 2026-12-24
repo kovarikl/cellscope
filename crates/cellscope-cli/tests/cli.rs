@@ -10,6 +10,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Output};
 
+use serde_json::Value;
+
 fn cellscope(args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_cellscope"))
         .args(args)
@@ -161,4 +163,73 @@ fn damaged_recordings_are_rejected() {
     .unwrap();
     let message = failure(&["replay", copy.to_str().unwrap()]);
     assert!(message.contains("core:sha512"), "{message}");
+}
+
+/// The acceptance criterion of M7: the committed files, byte for byte. After an
+/// intended change of the output, write them anew with the command shown here and
+/// review the difference. If the JSON or CSV fields change, see `SCHEMA_VERSION`.
+#[test]
+fn replay_reproduces_the_committed_output() {
+    for (format, extension) in [("table", "txt"), ("json", "json"), ("csv", "csv")] {
+        let path = format!("{TWO_CELLS}.expected.{extension}");
+        let expected = fs::read_to_string(&path).unwrap();
+        for _ in 0..3 {
+            let actual = stdout(&["replay", "--format", format, TWO_CELLS]);
+            assert!(
+                actual == expected,
+                "cellscope replay --format {format} fixtures/synthetic/two-cells > {path}\n{actual}"
+            );
+        }
+    }
+}
+
+/// The exported fields against the parameters of the generator, which are in the
+/// metadata of the recording.
+#[test]
+fn json_and_csv_hold_what_was_generated() {
+    let meta = fs::read_to_string(format!("{TWO_CELLS}.sigmf-meta")).unwrap();
+    let meta: Value = serde_json::from_str(&meta).unwrap();
+    let expected = meta["global"]["cellscope:expected"]["cells"]
+        .as_array()
+        .unwrap();
+    let json: Value =
+        serde_json::from_str(&stdout(&["replay", "--format", "json", TWO_CELLS])).unwrap();
+    let csv = stdout(&["replay", "--format", "csv", TWO_CELLS]);
+    let mut lines = csv.lines().map(|line| line.split(',').collect::<Vec<_>>());
+    let header = lines.next().unwrap();
+    let rows: Vec<_> = lines.collect();
+    let cells = json["cells"].as_array().unwrap();
+    assert_eq!((cells.len(), rows.len()), (expected.len(), expected.len()));
+    for ((want, cell), row) in expected.iter().zip(cells).zip(&rows) {
+        let column = |name: &str| {
+            assert_eq!(row.len(), header.len());
+            row[header.iter().position(|&h| h == name).unwrap()]
+        };
+        for (name, value) in [
+            ("arfcn", &cell["arfcn"]),
+            ("bsic", &cell["bsic"]),
+            ("mcc", &cell["location_area"]["mcc"]),
+            ("mnc", &cell["location_area"]["mnc"]),
+            ("lac", &cell["location_area"]["lac"]),
+            ("ci", &cell["cell_identity"]),
+        ] {
+            assert_eq!(value, &want[name], "{name}");
+            let text = value.as_str().map_or(value.to_string(), str::to_owned);
+            assert_eq!(column(name), text);
+        }
+        assert_eq!(cell["neighbours"]["arfcns"], want["neighbours"]);
+        let error = cell["offset_hz"].as_i64().unwrap() - want["offset_hz"].as_i64().unwrap();
+        assert!(error.abs() < 20, "{error}");
+    }
+}
+
+#[test]
+fn a_recording_that_is_too_slow_is_refused() {
+    let tone = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../fixtures/synthetic/ci-tone"
+    );
+    // Not reported as "no cells".
+    let message = failure(&["replay", "--format", "json", tone]);
+    assert!(message.contains("too low"), "{message}");
 }

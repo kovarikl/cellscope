@@ -1,0 +1,3 @@
+ARFCN  DOWNLINK     BSIC   dBFS  OFFSET Hz  MCC  MNC    LAC     CI  BLOCKS  NEIGHBOURS
+    1  935.200 MHz    10  -13.6        404  001   00  40501  57457     2/2           2
+    4  935.800 MHz    53  -19.5       -251  001  011  27513  21158     2/2          1+

@@ -1,0 +1,3 @@
+schema_version,band,arfcn,frequency_hz,bsic,index,level_dbfs,above_floor_db,offset_hz,fit,mcc,mnc,lac,ci,sync_bursts,blocks,blocks_decoded,neighbours,neighbours_complete
+1,egsm900,1,935200000,10,0,-13.6,21,404,0.99,001,00,40501,57457,6,2,2,922 943,true
+1,egsm900,4,935800000,53,0,-19.5,15,-251,0.96,001,011,27513,21158,6,2,2,610,false

@@ -199,7 +199,8 @@ impl TryFrom<RecordedGain> for GainSetting {
 
 /// Formats a time as UTC ISO 8601 with microseconds, e.g.
 /// `2026-12-22T10:00:00.000000Z`. `None` before 1970.
-pub(super) fn format_utc(time: SystemTime) -> Option<String> {
+#[must_use]
+pub fn format_utc(time: SystemTime) -> Option<String> {
     let since_epoch: Duration = time.duration_since(UNIX_EPOCH).ok()?;
     let seconds = since_epoch.as_secs();
     let (hour, minute, second) = (seconds / 3600 % 24, seconds / 60 % 60, seconds % 60);

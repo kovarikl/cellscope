@@ -14,6 +14,11 @@ cellscope-core.workspace = true
 cellscope-dsp.workspace = true
 cellscope-gsm.workspace = true
 cellscope-sdr.workspace = true
+serde = { workspace = true, optional = true }
+
+[features]
+# The export schema (ADR 0005, 0012).
+serde = ["dep:serde", "cellscope-gsm/serde"]
 
 [dev-dependencies]
 # Expected results in the metadata of a generated recording.

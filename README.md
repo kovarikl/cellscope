@@ -5,22 +5,22 @@
 
 Cellscope is a native Rust platform for **passive** cellular radio discovery
 and analysis with software-defined radio receivers. Its first goal is a
-standards-based GSM (2G) cell scanner for the RTL-SDR Blog V4. It will find
-GSM carriers, synchronise to them, decode the publicly broadcast System
-Information, and report ARFCN, BSIC, MCC/MNC/LAC/Cell ID, neighbour cells and
+standards-based GSM (2G) cell scanner for the RTL-SDR Blog V4. It finds
+GSM carriers, synchronises to them, decodes the publicly broadcast System
+Information, and reports ARFCN, BSIC, MCC/MNC/LAC/Cell ID, neighbour cells and
 relative signal levels.
 
-> **Status: early development, M6 (scanner library) complete.**
+> **Status: early development, M7 (command line tool).**
 > Cellscope finds GSM carriers, synchronises to their cells (BSIC, frame number),
 > decodes the blocks of the broadcast control channel and parses their System
-> Information. One library call scans a band and reports its cells; the command
-> for it comes next. It has been tested on recordings and live. There are no
-> releases, and the library APIs will change. See the
+> Information. `cellscope scan` does all of this for a band. It has been tested on
+> recordings and live. There are no releases, and the library APIs will change. See the
 > [project state](docs/development/project-state.md) and the
 > [roadmap](docs/development/roadmap.md).
 
 What works today:
 
+- A command line tool that scans live or in recordings and prints a table, JSON or CSV
 - IQ samples from an RTL-SDR Blog V4, SigMF recordings and a synthetic
   generator through one interface, and recording to SigMF
 - Surveying a band and ranking carrier candidates
@@ -30,7 +30,7 @@ What works today:
   checked against gr-gsm
 - Parsing System Information 1, 2, 2bis, 2ter, 3 and 4: network, location area and
   cell identity, neighbour lists, selection parameters; checked against Wireshark
-- GSM band and ARFCN tables from 3GPP TS 45.005, with a CLI to query them
+- GSM band and ARFCN tables from 3GPP TS 45.005
 
 Cellscope only receives. It does not transmit, impersonate base stations,
 identify or track subscribers, intercept private communications, or break
@@ -48,35 +48,42 @@ cargo run -p cellscope-cli -- bands
 cargo run -p cellscope-cli -- arfcn 975 --band egsm900
 ```
 
-With an RTL-SDR attached, record 5 seconds at 947 MHz (the CLI gets this in
-M7):
+Find the cells in a recording. This one is synthetic, with two invented cells:
 
 ```sh
-mkdir -p fixtures/local
-cargo run --release -p cellscope-rtlsdr --example record -- fixtures/local/test 947000000 2400000 5
+cargo run --release -p cellscope-cli -- replay fixtures/synthetic/two-cells
 ```
 
-Survey the E-GSM 900 band live at 40 dB gain, or in recordings:
+```text
+ARFCN  DOWNLINK     BSIC   dBFS  OFFSET Hz  MCC  MNC    LAC     CI  BLOCKS  NEIGHBOURS
+    1  935.200 MHz    10  -13.6        404  001   00  40501  57457     2/2           2
+    4  935.800 MHz    53  -19.5       -251  001  011  27513  21158     2/2          1+
+```
+
+With an RTL-SDR attached, build with its driver, look at the receiver and scan the
+E-GSM 900 band:
 
 ```sh
-cargo run --release -p cellscope-cli --features rtlsdr --example survey -- egsm900 --live 40
-cargo run --release -p cellscope-cli --example survey -- egsm900 fixtures/local/test
+cargo build --release -p cellscope-cli --features rtlsdr
+target/release/cellscope devices
+target/release/cellscope scan
 ```
 
-List the cells in recordings, with `-b` also their broadcast blocks in hex. That
-output identifies cells and so the place of the recording; do not publish it:
+`scan` decodes the channels that stand out in a survey of the band. With
+`--all-channels` it tries every channel: slower, but it finds some weak cells more.
+`--format json` and `--format csv` are for other programs; the fields are described in
+[docs/output-formats.md](docs/output-formats.md).
+
+Record the band, one file per centre frequency, and evaluate it later:
 
 ```sh
-cargo run --release -p cellscope-scanner --example synchronise -- fixtures/local/test
+mkdir -p fixtures/local/band
+target/release/cellscope record fixtures/local/band/x --band egsm900
+target/release/cellscope replay fixtures/local/band/x-*
 ```
 
-Or scan the whole band for cells, live or in a set of recordings with one centre
-frequency each; the output is as sensitive:
-
-```sh
-cargo run --release -p cellscope-cli --features rtlsdr --example live_scan -- egsm900 40
-cargo run --release -p cellscope-scanner --example scan -- fixtures/local/*.sigmf-meta
-```
+Results and recordings of real cells tell where you are. Do not publish them without
+a thought; `fixtures/local/` is ignored by Git.
 
 Only the RTL-SDR Blog V4 on macOS has been tested with real signals. On Linux,
 the code is built and tested without a receiver. See

@@ -30,6 +30,7 @@ without an entry is not accepted as validation.
 | GSM-LAI-HAND-1 | `rr::identity::tests` | Location areas with 2- and 3-digit MNC, and digits that are not decimal | By hand from TS 24.008 V19.5.0 figure 10.5.3 and §10.5.1.3 | Swap the digits of each octet |
 | GSM-RANGE-J6 | `rr::frequency_list::tests` | A list in range 512 format | Worked example printed in TS 44.018 V19.0.0 Annex J.6 (PDF pages 586–587) | Read the annex |
 | GSM-SCAN-REC-1 | `cellscope-scanner` `tests/scan_recordings.rs` (opt-in) | For each cell in 54 recordings (three sets of 18 hops): burst count, block counts and latest message of each type | **Not independent:** Cellscope's own output from M4, made by the `synchronise` example without the scanner. It shows that the scan loses and invents nothing; that the results are right rests on GSM-SCH-REC-1, GSM-BCCH-REC-1 and GSM-SI-REC-1. In `fixtures/local/m4-evidence`, not in Git, because it identifies cells | `synchronise -b <recording>` for each |
+| CLI-REPLAY-1 | `cellscope-cli` `tests/cli.rs` | Table, JSON and CSV that `cellscope replay` prints for `fixtures/synthetic/two-cells` | Printed by Cellscope, 2026-12-23, and compared with the parameters of the generator; the signal also with gr-gsm, see below. Levels and fit rest on Cellscope alone | A regression test of the whole program, not of conformance |
 
 ## Checks with external tools
 
@@ -137,11 +138,56 @@ docker run -i --rm --network none -v "$PWD":/w:ro -w /w cellscope-tshark-check \
 cargo test -p cellscope-gsm --test system_information -- --include-ignored
 ```
 
-## Planned validation sources
+### The synthetic recording against gr-gsm (2026-12-23)
 
-| For | Candidate independent source | Notes |
+gr-gsm 1.0.0 in the container described above, on `two-cells` and on a version of 3 s
+from the same generator (not in Git). Both programs see the same signal, so this
+checks that generator and receiver do not share a mistake.
+
+| Recording | Bursts of the SCH, per cell | BCCH blocks |
 |---|---|---|
-| Live cell identity (M7) | Compare with an independent tool on the same capture, and/or the network's public information | Never use subscriber data |
+| `two-cells` | 5 of 5: BSIC and frame number as generated | 4 of 4: octets as generated |
+| 3 s | 63 of 63 | 13 of 13 per cell |
+
+With the second carrier 700 Hz off its frequency, gr-gsm decoded no blocks of it, while
+Cellscope did; probably because the correction of the clock was not in use. The
+committed recording has it at 250 Hz.
+
+### Live scans against gr-gsm (M7, 2026-12-24)
+
+Two live scans with the V4 (17 and 15 cells), and between them a recording of the band
+with `cellscope record`, 4 s per centre frequency. gr-gsm decoded the channels that the
+scans reported from these recordings. A cell counts as confirmed if gr-gsm decodes at
+least two of its synchronisation bursts with correct parity.
+
+| | First scan | Second scan |
+|---|---|---|
+| Cells | 17 | 15 |
+| BSIC on this channel confirmed, usual settings | 6 | 6 |
+| with `--sweep` | **11** | **10** |
+| Cell identity, network and location area compared | 6, all equal | 6, all equal |
+| Contradicted | 0 | 0 |
+
+- gr-gsm found no cell on these channels that the scans had missed. Channels without a
+  reported cell were not given to it, so this says nothing about missed cells.
+- Identities were read from gr-gsm's octets by a separate script. All six belong to
+  cells confirmed with the usual settings.
+- `scripts/decode-sch.py` finds 5 cells, all among the 11.
+- The five cells that needed the sweep have 57, 54, 21, 5 and 2 bursts decoded with
+  the best setting. The last one is weak evidence.
+- 6 cells of the first scan are **unconfirmed**. Two of them rest on four or five
+  bursts per scan and no block, a third on many bursts but no block. The other three
+  had decoded blocks. gr-gsm may simply need stronger signals: the usual settings
+  confirmed only cells at least 6 dB above the noise floor, and five of the
+  unconfirmed were below that. This was not examined further.
+- The recordings and the scans were not made at the same moment.
+
+```sh
+target/release/cellscope scan --format json > fixtures/local/m7/scan-1.json
+target/release/cellscope record fixtures/local/m7/band --band egsm900 --duration 4
+docker run -i --rm --network none -v "$PWD":/w:ro -w /w cellscope-grgsm-check \
+    python3 scripts/check-sch-with-grgsm.py --sweep <recording.sigmf-meta> <MHz>...
+```
 
 ## External tools policy
 

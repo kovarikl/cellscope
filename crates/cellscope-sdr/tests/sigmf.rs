@@ -8,14 +8,17 @@
 
 use std::fs;
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::time::{Duration, SystemTime};
 
 use cellscope_core::Frequency;
-use cellscope_sdr::sigmf::{Description, SigMfError, SigMfSource, SigMfWriter};
+use cellscope_sdr::sigmf::{
+    self, Description, RecordError, Recordings, SigMfError, SigMfSource, SigMfWriter,
+};
 use cellscope_sdr::testing::{MockSource, MockStep};
 use cellscope_sdr::{
-    AppliedConfig, Gain, GainSetting, IqSource, ReadInfo, Sample, SampleFormat, SourceError,
-    StreamConfig,
+    AppliedConfig, ConfigError, Gain, GainSetting, IqSource, ReadInfo, Sample, SampleFormat,
+    SourceError, StreamConfig,
 };
 
 const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/");
@@ -370,4 +373,159 @@ fn unsupported_and_contradictory_metadata_is_rejected() {
     ));
     let missing = SigMfSource::open(scratch("missing").join("x"));
     assert!(matches!(missing, Err(SigMfError::Io(..))));
+}
+
+/// Writes a recording of `samples` samples, all with the value `level`.
+fn constant(path: &std::path::Path, mhz: u64, rate_hz: u32, samples: usize, level: f32) {
+    let applied = AppliedConfig {
+        center_frequency: Frequency::from_mhz(mhz).unwrap(),
+        sample_rate_hz: f64::from(rate_hz),
+        gain: None,
+        correction_ppm: 0,
+    };
+    let format = SampleFormat::Cf32Le;
+    let start = SystemTime::UNIX_EPOCH;
+    let mut writer =
+        SigMfWriter::create(path, format, applied, start, Description::default()).unwrap();
+    let info = ReadInfo {
+        samples,
+        first_sample: 0,
+        discontinuity: None,
+    };
+    let buf = vec![Sample::new(level, 0.0); samples];
+    writer.write(&info, &buf).unwrap();
+    writer.finish().unwrap();
+}
+
+#[test]
+fn recordings_are_tuned_like_a_receiver() {
+    let dir = scratch("recordings_are_tuned_like_a_receiver");
+    let open = |name: &str| SigMfSource::open(dir.join(name)).unwrap();
+    constant(&dir.join("a"), 936, 1_000_000, 10, 0.25);
+    constant(&dir.join("b"), 938, 1_000_000, 20, 0.5);
+    let mut both = Recordings::new(vec![open("b"), open("a")]).unwrap();
+
+    let at = |mhz| StreamConfig::new(Frequency::from_mhz(mhz).unwrap(), 1_000_000);
+    for (mhz, count, level) in [(936, 10, 0.25), (938, 20, 0.5), (936, 10, 0.25)] {
+        let reads = play(&mut both, &at(mhz), 100);
+        assert_eq!(layout(&reads), [(0, count, None)]);
+        assert_eq!(reads[0].1, vec![Sample::new(level, 0.0); count]);
+    }
+    // Between the two there is nothing, and the last tuning stays.
+    assert!(matches!(
+        both.configure(&at(937)),
+        Err(SourceError::Config(ConfigError::Frequency(_)))
+    ));
+    both.start().unwrap();
+    // Not even the other recording can be selected while one is playing.
+    assert!(matches!(
+        both.configure(&at(938)),
+        Err(SourceError::InvalidState(_))
+    ));
+    let mut buf = [Sample::default(); 100];
+    assert_eq!(both.read(&mut buf, Duration::ZERO).unwrap().samples, 10);
+}
+
+#[test]
+fn recordings_that_do_not_fit_together_are_rejected() {
+    let dir = scratch("recordings_that_do_not_fit_together_are_rejected");
+    let open = |name: &str| SigMfSource::open(dir.join(name)).unwrap();
+    constant(&dir.join("a"), 936, 1_000_000, 10, 0.1);
+    constant(&dir.join("same"), 936, 1_000_000, 10, 0.1);
+    constant(&dir.join("fast"), 938, 2_000_000, 10, 0.1);
+    let message = |sources| match Recordings::new(sources) {
+        Err(SigMfError::Invalid(message)) => message,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(message(vec![]), "no recordings");
+    assert_eq!(
+        message(vec![open("a"), open("same")]),
+        "more than one recording at 936.000 MHz"
+    );
+    assert_eq!(
+        message(vec![open("a"), open("fast")]),
+        "the recordings have different sample rates"
+    );
+}
+
+/// Samples, breaks and lost samples.
+type RecordedCounts = Result<(u64, u64, u64), RecordError>;
+
+/// Records a scripted source; returns the result and the files left behind.
+fn record_mock(
+    test: &str,
+    script: &[MockStep],
+    ms: u64,
+    cancelled: bool,
+) -> (RecordedCounts, Vec<String>, PathBuf) {
+    let dir = scratch(test);
+    let center = Frequency::from_mhz(947).unwrap();
+    let mut source = MockSource::new(center, script.to_vec());
+    let config = StreamConfig::new(center, MockSource::SAMPLE_RATE_HZ);
+    let result = sigmf::record(
+        &mut source,
+        &config,
+        Duration::from_millis(ms),
+        dir.join("rec"),
+        Description::default(),
+        &AtomicBool::new(cancelled),
+    );
+    // Stopped, whatever happened.
+    let after = source.read(&mut [Sample::default()], Duration::ZERO);
+    assert!(matches!(
+        after,
+        Err(SourceError::InvalidState(_) | SourceError::DeviceLost(_))
+    ));
+    let mut files: Vec<_> = fs::read_dir(&dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    files.sort();
+    let counts = result.map(|r| (r.samples, r.breaks, r.lost_samples));
+    (counts, files, dir.join("rec"))
+}
+
+const BOTH_FILES: [&str; 2] = ["rec.sigmf-data", "rec.sigmf-meta"];
+
+#[test]
+fn a_source_is_recorded_for_the_requested_time() {
+    use MockStep::{Lose, Samples, Stall};
+    let script = [Samples(70_000), Stall, Lose(500), Samples(70_000)];
+    // One millisecond is 1000 samples; only received ones count.
+    let (result, files, path) = record_mock("record_time", &script, 100, false);
+    assert_eq!(result.unwrap(), (100_000, 1, 500));
+    assert_eq!(files, BOTH_FILES);
+    let mut played = SigMfSource::open(path).unwrap();
+    assert!(played.verify_checksum().unwrap());
+    let config = played.default_config();
+    let reads = play(&mut played, &config, 1 << 20);
+    let expected = [(0, 70_000, None), (70_500, 30_000, Some(Some(500)))];
+    assert_eq!(layout(&reads), expected);
+}
+
+#[test]
+fn recordings_can_be_shorter_than_requested() {
+    use MockStep::{Disconnect, Samples, Stall};
+    // The end of a finite source.
+    let (result, files, _) = record_mock("record_end", &[Samples(500)], 100, false);
+    assert_eq!(result.unwrap(), (500, 0, 0));
+    assert_eq!(files, BOTH_FILES);
+    // What came before a failure is kept.
+    let script = [Samples(500), Disconnect];
+    let (result, files, path) = record_mock("record_lost", &script, 100, false);
+    assert!(matches!(
+        result,
+        Err(RecordError::Source(SourceError::DeviceLost(_)))
+    ));
+    assert_eq!(files, BOTH_FILES);
+    let mut played = SigMfSource::open(path).unwrap();
+    let config = played.default_config();
+    assert_eq!(layout(&play(&mut played, &config, 1000)), [(0, 500, None)]);
+    // Nothing leaves nothing behind.
+    let (result, files, _) = record_mock("record_nothing", &[Stall, Disconnect], 100, false);
+    assert!(matches!(result, Err(RecordError::Source(_))));
+    assert!(files.is_empty(), "{files:?}");
+    let (result, files, _) = record_mock("record_cancelled", &[Samples(500)], 100, true);
+    assert!(matches!(result, Err(RecordError::File(_))));
+    assert!(files.is_empty(), "{files:?}");
 }

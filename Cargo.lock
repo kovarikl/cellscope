@@ -60,6 +60,8 @@ dependencies = [
  "cellscope-scanner",
  "cellscope-sdr",
  "clap",
+ "serde_json",
+ "signal-hook",
  "tracing",
  "tracing-subscriber",
 ]
@@ -84,6 +86,8 @@ dependencies = [
  "cellscope-core",
  "cellscope-dsp",
  "num-complex",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -103,6 +107,8 @@ dependencies = [
  "cellscope-dsp",
  "cellscope-gsm",
  "cellscope-sdr",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -697,6 +703,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f40ca3c46823713e0d4209592e8d6e826aa57e928f09752619fc696c499637f6"
 dependencies = [
  "lazy_static",
+]
+
+[[package]]
+name = "signal-hook"
+version = "0.4.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "49f7447afd772ca79ad17ae0a3972a6b0df0cb4b80990fd82707593e9e012a74"
+dependencies = [
+ "libc",
+ "signal-hook-registry",
+]
+
+[[package]]
+name = "signal-hook-registry"
+version = "1.4.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e8688983a5d291cd2220e0f2823aa7b29a2c221ae7066b5815408ea3a3808a34"
+dependencies = [
+ "errno",
+ "libc",
 ]
 
 [[package]]

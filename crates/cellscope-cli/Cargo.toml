@@ -13,27 +13,21 @@ authors.workspace = true
 name = "cellscope"
 path = "src/main.rs"
 
-[[example]]
-name = "live_scan"
-required-features = ["rtlsdr"]
-
 [dependencies]
 cellscope-core.workspace = true
 cellscope-gsm.workspace = true
+cellscope-rtlsdr = { workspace = true, optional = true }
+cellscope-scanner = { workspace = true, features = ["serde"] }
+cellscope-sdr.workspace = true
 clap.workspace = true
+serde_json.workspace = true
+signal-hook.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
-# Only examples use it so far, so cargo warns that it is unused.
-cellscope-rtlsdr = { workspace = true, optional = true }
-
-[dev-dependencies]
-cellscope-scanner.workspace = true
-cellscope-sdr.workspace = true
 
 [features]
-# Live reception in the examples. Off by default, so that default
-# builds contain no hardware driver (ADR 0002). `cellscope scan` (M7) will use
-# it too.
+# Reception with an RTL-SDR. Off by default, so that default builds contain no
+# hardware driver (ADR 0002).
 rtlsdr = ["dep:cellscope-rtlsdr"]
 
 [lints]

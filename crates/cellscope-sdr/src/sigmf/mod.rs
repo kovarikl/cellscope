@@ -12,6 +12,8 @@
 
 mod metadata;
 mod reader;
+mod record;
+mod recordings;
 mod writer;
 
 use core::fmt;
@@ -20,9 +22,11 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 pub use metadata::{
-    AutoKeyword, Capture, EXTENSION_VERSION, Extension, Global, Metadata, RecordedGain,
+    AutoKeyword, Capture, EXTENSION_VERSION, Extension, Global, Metadata, RecordedGain, format_utc,
 };
 pub use reader::SigMfSource;
+pub use record::{RecordError, Recorded, record};
+pub use recordings::Recordings;
 pub use writer::{Description, SigMfWriter};
 
 /// Why a recording cannot be read or written.

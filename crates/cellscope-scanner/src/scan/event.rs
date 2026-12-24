@@ -172,6 +172,7 @@ pub struct Event {
 
 /// Totals of a scan.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Statistics {
     /// Hops received, for survey or decoding.
     pub captures: u64,

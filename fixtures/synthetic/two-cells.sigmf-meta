@@ -1,0 +1,59 @@
+{
+  "global": {
+    "core:datatype": "cu8",
+    "core:version": "1.2.6",
+    "core:sample_rate": 1100000.0,
+    "core:sha512": "324fec9804ea6496c00294b85aaf45608b6451af429c6bfaa07f5ecbd591452333147155af9cfd8777404c175d478ed068e13eb11b5dfd22e24f5ad7efc5f317",
+    "core:recorder": "cellscope 0.0.0",
+    "core:description": "Two invented GSM cells, Es/N0 20 dB. Not a reception.",
+    "core:license": "https://spdx.org/licenses/MIT.html",
+    "core:extensions": [
+      {
+        "name": "cellscope",
+        "version": "1.0.0",
+        "optional": true
+      }
+    ],
+    "cellscope:expected": {
+      "cells": [
+        {
+          "arfcn": 1,
+          "bsic": 10,
+          "ci": 57457,
+          "lac": 40501,
+          "mcc": "001",
+          "mnc": "00",
+          "neighbours": [
+            922,
+            943
+          ],
+          "offset_hz": 400
+        },
+        {
+          "arfcn": 4,
+          "bsic": 53,
+          "ci": 21158,
+          "lac": 27513,
+          "mcc": "001",
+          "mnc": "011",
+          "neighbours": [
+            610
+          ],
+          "offset_hz": -250
+        }
+      ],
+      "established_by": "parameters of the generator; message fields by Wireshark (GSM-SI-WS-1)"
+    },
+    "cellscope:provenance": "Synthetic: cellscope-scanner/examples/generate_two_cells.rs, seeds 1 and 2"
+  },
+  "captures": [
+    {
+      "core:sample_start": 0,
+      "core:global_index": 0,
+      "core:frequency": 935500000.0,
+      "core:datetime": "1970-01-01T00:00:00.000000Z",
+      "cellscope:ppm": 0
+    }
+  ],
+  "annotations": []
+}

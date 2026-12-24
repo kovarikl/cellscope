@@ -134,6 +134,19 @@ impl SigMfSource {
         StreamConfig::new(frequency, rate)
     }
 
+    /// The centre frequencies in the recording, each once.
+    #[must_use]
+    pub fn center_frequencies(&self) -> Vec<Frequency> {
+        let mut centers: Vec<_> = self.segments.iter().map(|s| s.frequency).collect();
+        centers.sort_unstable();
+        centers.dedup();
+        centers
+    }
+
+    pub(super) fn ensure_stopped(&self) -> Result<(), SourceError> {
+        self.lifecycle.ensure_stopped()
+    }
+
     /// Hashes the data file and compares it with `core:sha512`. Returns
     /// whether the recording has a checksum.
     ///

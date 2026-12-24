@@ -15,6 +15,9 @@
 //! 4. [`decode`]: the cells and messages in the baseband of one channel.
 //! 5. [`cells`]: many receptions combined into one observation per cell.
 //!
+//! With the feature `serde`, `export` turns results into documents with a
+//! versioned schema.
+//!
 //! ```
 //! use cellscope_core::Frequency;
 //! use cellscope_gsm::Band;
@@ -49,6 +52,8 @@ pub mod cells;
 pub mod config;
 pub mod decode;
 pub mod detect;
+#[cfg(feature = "serde")]
+pub mod export;
 pub mod plan;
 pub mod scan;
 pub mod survey;

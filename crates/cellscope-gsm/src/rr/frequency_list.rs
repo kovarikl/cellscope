@@ -14,6 +14,11 @@ use crate::band::Arfcn;
 
 /// Coding of a frequency list (table 10.5.2.1b.1.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize),
+    serde(rename_all = "snake_case")
+)]
 pub enum FrequencyListFormat {
     /// One bit for each of ARFCN 1 to 124.
     BitMap0,
@@ -31,6 +36,7 @@ pub enum FrequencyListFormat {
 
 /// A decoded list of radio channels.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct FrequencyList {
     format: FrequencyListFormat,
     arfcns: Vec<Arfcn>,

@@ -11,7 +11,7 @@ use std::thread;
 use std::time::Duration;
 
 use cellscope_core::{Frequency, FrequencyRange};
-use cellscope_sdr::sigmf::SigMfSource;
+use cellscope_sdr::sigmf::{Recordings, SigMfSource};
 use cellscope_sdr::synthetic::{Scene, Tone};
 use cellscope_sdr::testing::conformance::{Profile, check};
 use cellscope_sdr::testing::{MockSource, MockStep};
@@ -72,6 +72,10 @@ fn recordings_conform() {
     let mut cu8 = SigMfSource::open(format!("{GOLDEN}sigmf-python-cu8")).unwrap();
     let profile = Profile::finite(cu8.default_config(), 800);
     check(&mut cu8, &profile).unwrap();
+
+    let fresh = SigMfSource::open(format!("{GOLDEN}sigmf-python-cu8")).unwrap();
+    let mut joined = Recordings::new(vec![fresh]).unwrap();
+    check(&mut joined, &profile).unwrap();
 }
 
 #[test]

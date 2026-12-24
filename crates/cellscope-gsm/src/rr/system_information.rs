@@ -46,6 +46,7 @@ pub enum SystemInformation {
 
 /// System Information type 1 (§9.1.31).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Type1 {
     /// The channels that the cell uses, its cell allocation (§10.5.2.1b).
     pub cell_channels: FrequencyList,
@@ -55,6 +56,7 @@ pub struct Type1 {
 
 /// System Information type 2 (§9.1.32).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Type2 {
     /// BCCH carriers of neighbour cells.
     pub neighbours: Neighbours,
@@ -66,6 +68,7 @@ pub struct Type2 {
 
 /// System Information type 2bis (§9.1.33).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Type2bis {
     /// More BCCH carriers of neighbour cells.
     pub neighbours: Neighbours,
@@ -75,6 +78,7 @@ pub struct Type2bis {
 
 /// System Information type 2ter (§9.1.34).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Type2ter {
     /// More BCCH carriers of neighbour cells (§10.5.2.22a).
     pub frequencies: FrequencyList,
@@ -86,6 +90,7 @@ pub struct Type2ter {
 
 /// System Information type 3 (§9.1.35).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Type3 {
     /// Cell identity, unique within the location area (TS 24.008 V19.5.0
     /// §10.5.1.1).
@@ -104,6 +109,7 @@ pub struct Type3 {
 
 /// System Information type 4 (§9.1.36), its mandatory part.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Type4 {
     /// Country, network and location area.
     pub location_area: LocationArea,
@@ -115,6 +121,7 @@ pub struct Type4 {
 
 /// Neighbour Cell Description (§10.5.2.22).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Neighbours {
     /// BCCH carriers to be monitored.
     pub frequencies: FrequencyList,
@@ -127,6 +134,7 @@ pub struct Neighbours {
 
 /// NCC Permitted (§10.5.2.27): a bit map, bit 1 for network colour code 0.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct NccPermitted(pub u8);
 
 impl NccPermitted {
@@ -141,6 +149,11 @@ impl NccPermitted {
 /// Use of the basic physical channels for the CCCH: CCCH-CONF (table
 /// 10.5.2.11.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize),
+    serde(rename_all = "snake_case")
+)]
 pub enum CcchConfiguration {
     /// One basic physical channel, combined with SDCCHs.
     Combined,
@@ -152,6 +165,7 @@ pub enum CcchConfiguration {
 
 /// Control Channel Description (§10.5.2.11).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct ControlChannel {
     /// MSCR: the switching centre is of release 99 or later.
     pub msc_release_99: bool,
@@ -175,6 +189,11 @@ pub struct ControlChannel {
 
 /// Use of discontinuous transmission by mobile stations (table 10.5.2.3.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize),
+    serde(rename_all = "snake_case")
+)]
 pub enum UplinkDtx {
     /// They may use it.
     Allowed,
@@ -188,6 +207,7 @@ pub enum UplinkDtx {
 
 /// Cell Options (BCCH) (§10.5.2.3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct CellOptions {
     /// DN-IND: the network maps some ARFCNs dynamically.
     pub dynamic_arfcn_mapping: bool,
@@ -201,6 +221,7 @@ pub struct CellOptions {
 
 /// Cell Selection Parameters (§10.5.2.4).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct CellSelection {
     /// CELL-RESELECT-HYSTERESIS in dB: 0 to 14 in steps of 2.
     pub reselect_hysteresis_db: u8,
@@ -217,6 +238,7 @@ pub struct CellSelection {
 
 /// RACH Control Parameters (§10.5.2.29).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct AccessParameters {
     /// Greatest number of retransmissions: 1, 2, 4 or 7.
     pub max_retransmissions: u8,

@@ -13,6 +13,14 @@ authors.workspace = true
 cellscope-core.workspace = true
 cellscope-dsp.workspace = true
 num-complex.workspace = true
+serde = { workspace = true, optional = true }
+
+[features]
+# Serialization of the vocabulary and message types (ADR 0005, 0012).
+serde = ["dep:serde"]
+
+[dev-dependencies]
+serde_json.workspace = true
 
 [lints]
 workspace = true

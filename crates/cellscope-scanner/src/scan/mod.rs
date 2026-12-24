@@ -108,6 +108,8 @@ impl From<SurveyError> for ScanError {
 pub struct ScanResult {
     /// How it ended.
     pub reason: FinishReason,
+    /// The bands that were to be scanned.
+    pub bands: Vec<Band>,
     /// The cells in the order of discovery.
     pub cells: Vec<CellObservation>,
     /// Candidates of the last complete survey, strongest first in each band.
@@ -120,6 +122,20 @@ pub struct ScanResult {
     pub started: SystemTime,
     /// How long it took.
     pub duration: Duration,
+}
+
+impl ScanResult {
+    /// The cells by ascending frequency, then identity code: an order that does
+    /// not depend on how the scan went.
+    #[must_use]
+    pub fn cells_by_frequency(&self) -> Vec<&CellObservation> {
+        let mut cells: Vec<_> = self.cells.iter().collect();
+        cells.sort_by_key(|cell| {
+            let key = cell.key;
+            (cell.channel.frequency, key.bsic.get(), key.index)
+        });
+        cells
+    }
 }
 
 /// Commands from the handle. Sequentially consistent, because the message that
@@ -351,6 +367,7 @@ impl ScanHandle {
         };
         ScanResult {
             reason,
+            bands: self.plan.config().bands.clone(),
             cells: state.cells,
             candidates: state.candidates,
             untunable: self.plan.untunable().collect(),

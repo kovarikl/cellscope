@@ -57,8 +57,27 @@ impl fmt::Display for Mnc {
     }
 }
 
+/// As text, because leading zeros count.
+#[cfg(feature = "serde")]
+mod as_text {
+    use serde::{Serialize, Serializer};
+
+    impl Serialize for super::Mcc {
+        fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+            serializer.collect_str(self)
+        }
+    }
+
+    impl Serialize for super::Mnc {
+        fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+            serializer.collect_str(self)
+        }
+    }
+}
+
 /// Location area identification.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct LocationArea {
     /// Mobile country code.
     pub mcc: Mcc,
